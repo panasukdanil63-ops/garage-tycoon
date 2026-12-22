@@ -384,6 +384,10 @@
       return copy;
     }
 
+    function canHelpersWork() {
+      return state.phase !== 'night' && !state.isSleeping;
+    }
+
     function getTier() {
       return Math.floor(state.carsFixed / 10) + 1;
     }
