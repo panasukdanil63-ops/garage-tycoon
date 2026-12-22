@@ -200,7 +200,6 @@
 </head>
 <body class="p-2 sm:p-4">
   <div class="max-w-3xl mx-auto space-y-3">
-    <!-- Глобальный баннер ошибок и отказов промисов -->
     <div id="error-banner" class="hidden panel p-3 border-red-500 bg-red-950/70 text-red-200 text-xs sm:text-sm">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -211,7 +210,6 @@
       </div>
     </div>
 
-    <!-- Компактный HUD -->
     <header class="panel p-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Гаражный Тайкун</h1>
@@ -221,6 +219,9 @@
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-amber-300">
           Баланс: <span id="hud-cash">$850</span>
+        </div>
+        <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-purple-300">
+          Токены: <span id="hud-tokens">0</span>
         </div>
         <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-sky-300">
           Персонал: <span id="hud-staff">0</span>
@@ -235,7 +236,6 @@
       </div>
     </header>
 
-    <!-- Навигация по меню (всегда доступна) -->
     <nav class="grid grid-cols-5 gap-1.5" aria-label="Меню игры">
       <button class="nav-btn active" data-menu="bay">Бокс</button>
       <button class="nav-btn" data-menu="tools">Инструменты</button>
@@ -244,7 +244,6 @@
       <button class="nav-btn" data-menu="save">Сохранение</button>
     </nav>
 
-    <!-- МЕНЮ 1: БОКС -->
     <section id="menu-bay" class="space-y-3">
       <div id="repair-bay" class="repair-bay p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -258,7 +257,6 @@
           </div>
         </div>
 
-        <!-- SVG-силуэт автомобиля -->
         <div class="my-2 flex justify-center">
           <svg viewBox="0 0 360 120" class="w-full max-w-md h-auto" aria-hidden="true">
             <ellipse cx="180" cy="106" rx="145" ry="9" fill="rgba(0,0,0,0.45)" />
@@ -275,7 +273,6 @@
           </svg>
         </div>
 
-        <!-- Прогресс ремонта и прогресс дня -->
         <div class="space-y-2">
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-bold">
@@ -297,6 +294,20 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="panel p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div id="milestone-text" class="text-xs font-extrabold text-purple-300">
+            Веха: 0 / 10 авто • Награда: 100 токенов
+          </div>
+          <div id="token-cost-text" class="text-[11px] text-slate-400">
+            Починить авто токенами: 100 токенов (уровень 0)
+          </div>
+        </div>
+        <button id="btn-token-repair" class="btn-secondary text-xs border-purple-500/60 text-purple-200" disabled>
+          ⚡ Починить за 100 токенов
+        </button>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -324,7 +335,6 @@
       </div>
     </section>
 
-    <!-- МЕНЮ 2: ИНСТРУМЕНТЫ -->
     <section id="menu-tools" class="hidden space-y-2.5">
       <div class="panel p-3 flex items-center justify-between">
         <div>
@@ -335,7 +345,6 @@
       <div id="tools-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- МЕНЮ 3: ПЕРСОНАЛ -->
     <section id="menu-staff" class="hidden space-y-2.5">
       <div class="panel p-3 flex items-center justify-between">
         <div>
@@ -346,7 +355,6 @@
       <div id="staff-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- МЕНЮ 4: СТАЖЁР -->
     <section id="menu-intern" class="hidden space-y-3">
       <div id="intern-locked" class="panel p-5 text-center space-y-2">
         <div class="text-base font-extrabold">Экзамен стажёра закрыт</div>
@@ -367,13 +375,12 @@
       </div>
     </section>
 
-    <!-- МЕНЮ 5: СОХРАНЕНИЕ -->
     <section id="menu-save" class="hidden space-y-3">
       <div class="panel p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div id="save-title-trigger" class="text-sm font-extrabold select-none cursor-pointer" title="5 быстрых нажатий откроют админку">
-              Сохранение и резервные копии <span class="text-[11px] font-semibold text-slate-400">v6.1</span>
+              Сохранение и резервные копии <span class="text-[11px] font-semibold text-slate-400">v6.3</span>
             </div>
             <div class="text-xs text-slate-400">Автосохранение в localStorage (с откатом в память) + JSON экспорт/импорт.</div>
           </div>
@@ -391,7 +398,6 @@
     </section>
   </div>
 
-  <!-- Скрытое модальное окно админки (Ctrl+Alt+A или 5 тапов по заголовку в Сохранении) -->
   <div id="admin-modal" class="admin-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="panel w-full max-w-xl p-4 space-y-3 border-amber-500/70 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
@@ -403,10 +409,11 @@
       </div>
 
       <div class="space-y-1.5">
-        <div class="text-xs font-bold text-slate-300">Деньги и долг</div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="text-xs font-bold text-slate-300">Деньги, токены и долг</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button id="adm-cash-1k" class="btn-secondary text-xs">+$1,000</button>
           <button id="adm-cash-10k" class="btn-secondary text-xs">+$10,000</button>
+          <button id="adm-tokens-500" class="btn-secondary text-xs">+500 токенов</button>
           <button id="adm-clear-debt" class="btn-secondary text-xs">Сбросить долг</button>
         </div>
       </div>
@@ -452,6 +459,8 @@
       const RENT_PERIOD_DAYS = 30;
       const RENT_AMOUNT = 1500;
       const TRIVIA_COOLDOWN_MS = 30000;
+      const TOKEN_REPAIR_BASE_COST = 100;
+      const TOKEN_REPAIR_STEP = 100;
 
       const memoryStorage = new Map();
 
@@ -460,36 +469,32 @@
           name: "Седан «Ласточка»",
           reward: 300,
           stages: [
-            { label: "Ходовая и тормоза", need: 120 },
-            { label: "Замена масла и фильтров", need: 160 },
-            { label: "Полировка и тест-драйв", need: 190 }
+            { label: "Ходовая и тормоза", need: 270 },
+            { label: "Масло, фильтры и тест-драйв", need: 360 }
           ]
         },
         {
           name: "Универсал «Дачник»",
           reward: 650,
           stages: [
-            { label: "Сцепление и КПП", need: 220 },
-            { label: "Подвеска и сайлентблоки", need: 260 },
-            { label: "Электрика и оптика", need: 310 }
+            { label: "Сцепление и КПП", need: 495 },
+            { label: "Подвеска и электрика", need: 585 }
           ]
         },
         {
           name: "Внедорожник «Тайга»",
           reward: 1250,
           stages: [
-            { label: "Раздатка и мосты", need: 380 },
-            { label: "Выхлоп и турбина", need: 440 },
-            { label: "Броня и сход-развал", need: 520 }
+            { label: "Раздатка и мосты", need: 855 },
+            { label: "Выхлоп, турбина и сход-развал", need: 990 }
           ]
         },
         {
           name: "Спорткупе «Вектор»",
           reward: 2100,
           stages: [
-            { label: "Карбоновый обвес", need: 600 },
-            { label: "Настройка ЭБУ и впуска", need: 720 },
-            { label: "Керамические тормоза", need: 860 }
+            { label: "Кузов и ЭБУ", need: 1350 },
+            { label: "Тормоза и финальный тест", need: 1620 }
           ]
         }
       ];
@@ -501,9 +506,9 @@
       ];
 
       const STAFF_DEF = [
-        { id: "helper", name: "Помощник-стажёр", desc: "+10 автоработы/с (открывает экзамен)", baseCost: 260, mult: 1.58, dps: 10 },
-        { id: "mechanic", name: "Автомеханик", desc: "+28 автоработы/с", baseCost: 780, mult: 1.62, dps: 28 },
-        { id: "master", name: "Мастер-приёмщик", desc: "+75 автоработы/с", baseCost: 1950, mult: 1.66, dps: 75 }
+        { id: "helper", name: "Помощник-стажёр", desc: "+3 автоработы/с (открывает экзамен)", baseCost: 260, mult: 1.58, dps: 3 },
+        { id: "mechanic", name: "Автомеханик", desc: "+9 автоработы/с", baseCost: 780, mult: 1.62, dps: 9 },
+        { id: "master", name: "Мастер-приёмщик", desc: "+24 автоработы/с", baseCost: 1950, mult: 1.66, dps: 24 }
       ];
 
       const TRIVIA_BANK = [
@@ -540,6 +545,11 @@
       function defaultState() {
         return {
           cash: 850,
+          tokens: 0,
+          milestoneLevel: 0,
+          milestoneStartCars: 0,
+          milestoneTargetCars: 10,
+          tokenRepairCount: 0,
           day: 1,
           dayTimer: DAY_SECONDS,
           rentAmount: RENT_AMOUNT,
@@ -564,6 +574,8 @@
       let triviaAnswered = false;
       let toastTimer = null;
       let adminTapTimestamps = [];
+
+      function showError(message) {
         const banner = document.getElementById("error-banner");
         const text = document.getElementById("error-text");
         if (banner && text) {
@@ -597,6 +609,15 @@
         }
       }
 
+      function clearStorageKey() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {
+          // Ignore storage errors in restricted contexts
+        }
+        memoryStorage.delete(STORAGE_KEY);
+      }
+
       function safeInt(val, fallback, minVal) {
         const n = Number(val);
         if (!Number.isFinite(n)) return fallback;
@@ -615,6 +636,14 @@
       function getRentDaysLeft() {
         const mod = (state.day - 1) % RENT_PERIOD_DAYS;
         return RENT_PERIOD_DAYS - mod;
+      }
+
+      function getMilestoneRewardTokens(level) {
+        return 100 + level * 100;
+      }
+
+      function getTokenRepairCost() {
+        return TOKEN_REPAIR_BASE_COST + state.tokenRepairCount * TOKEN_REPAIR_STEP;
       }
 
       function getTapPower() {
@@ -662,6 +691,35 @@
         toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
       }
 
+      function computeMilestoneWindow(carsCompleted, level) {
+        const lvl = Math.max(0, level);
+        let start = 0;
+        let span = 10;
+        for (let i = 0; i < lvl; i++) {
+          start += span;
+          span += 5;
+        }
+        const target = start + span;
+        return { start, target, span };
+      }
+
+      function checkMilestoneRewards() {
+        let awarded = 0;
+        while (state.carsCompleted >= state.milestoneTargetCars) {
+          const reward = getMilestoneRewardTokens(state.milestoneLevel);
+          state.tokens += reward;
+          awarded += reward;
+          addLog(`Веха #${state.milestoneLevel + 1} (${state.milestoneTargetCars} авто): +${reward} токенов!`);
+          state.milestoneLevel += 1;
+          const nextSpan = 10 + state.milestoneLevel * 5;
+          state.milestoneStartCars = state.milestoneTargetCars;
+          state.milestoneTargetCars = state.milestoneStartCars + nextSpan;
+        }
+        if (awarded > 0) {
+          showToast(`Награда за веху: +${awarded} токенов!`);
+        }
+      }
+
       function sanitizeState(raw) {
         const base = defaultState();
         if (!raw || typeof raw !== "object") return base;
@@ -676,6 +734,10 @@
           mechanic: safeInt(raw.staff && raw.staff.mechanic, 0, 0),
           master: safeInt(raw.staff && raw.staff.master, 0, 0)
         };
+
+        const carsCompleted = safeInt(raw.carsCompleted, 0, 0);
+        const milestoneLevel = safeInt(raw.milestoneLevel, 0, 0);
+        const win = computeMilestoneWindow(carsCompleted, milestoneLevel);
 
         const carIndex = Math.min(CAR_TIERS.length - 1, safeInt(raw.carIndex, 0, 0));
         const car = CAR_TIERS[carIndex];
@@ -694,6 +756,11 @@
 
         return {
           cash: safeInt(raw.cash, base.cash, 0),
+          tokens: safeInt(raw.tokens, 0, 0),
+          milestoneLevel,
+          milestoneStartCars: safeInt(raw.milestoneStartCars, win.start, 0),
+          milestoneTargetCars: Math.max(carsCompleted + 1, safeInt(raw.milestoneTargetCars, win.target, 10)),
+          tokenRepairCount: safeInt(raw.tokenRepairCount, 0, 0),
           day: safeInt(raw.day, 1, 1),
           dayTimer: Math.min(DAY_SECONDS, safeInt(raw.dayTimer, DAY_SECONDS, 0)),
           rentAmount: safeInt(raw.rentAmount, RENT_AMOUNT, 1),
@@ -702,7 +769,7 @@
           carIndex,
           stageIndex,
           stageProgress,
-          carsCompleted: safeInt(raw.carsCompleted, 0, 0),
+          carsCompleted,
           tools,
           staff,
           triviaStreak: safeInt(raw.triviaStreak, 0, 0),
@@ -721,28 +788,12 @@
         }
       }
 
-      function clearStorageKey() {
-        try {
-          window.localStorage.removeItem(STORAGE_KEY);
-        } catch (_) {
-          // Ignore storage errors in restricted contexts
-        }
-        memoryStorage.delete(STORAGE_KEY);
-      }
-
-      function save() {
-        try {
-          storageSet(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showError("Не удалось сохранить прогресс: " + err.message);
-        }
-      }
-
       function load() {
         try {
           const raw = storageGet(STORAGE_KEY);
           if (!raw) return;
           state = sanitizeState(JSON.parse(raw));
+          checkMilestoneRewards();
         } catch (err) {
           state = defaultState();
           showError("Повреждённый сейв сброшен в памяти: " + err.message);
@@ -758,11 +809,24 @@
         return copy;
       }
 
+      function completeCurrentCar(sourceLabel) {
+        const car = CAR_TIERS[state.carIndex];
+        const reward = car.reward;
+        state.carsCompleted += 1;
+        state.cash += reward;
+        state.stageProgress = 0;
+        state.stageIndex = 0;
+        addLog(`Сдан ${car.name} (${sourceLabel}): +$${reward}`);
+        state.carIndex = (state.carIndex + 1) % CAR_TIERS.length;
+        checkMilestoneRewards();
+        showToast(`Авто сдано! +$${reward}`);
+      }
+
       function applyRepairProgress(amount, sourceLabel) {
         if (amount <= 0) return false;
 
         let remaining = amount;
-        let lastReward = 0;
+        let completedAny = false;
 
         while (remaining > 0) {
           const car = CAR_TIERS[state.carIndex];
@@ -778,20 +842,24 @@
             if (state.stageIndex + 1 < car.stages.length) {
               state.stageIndex += 1;
             } else {
-              lastReward = car.reward;
-              state.carsCompleted += 1;
-              state.cash += car.reward;
-              addLog(`Сдан ${car.name} (${sourceLabel}): +$${car.reward}`);
-              state.carIndex = (state.carIndex + 1) % CAR_TIERS.length;
-              state.stageIndex = 0;
+              completedAny = true;
+              completeCurrentCar(sourceLabel);
             }
           }
         }
 
-        if (lastReward > 0) {
-          showToast(`Авто сдано! +$${lastReward}`);
+        return completedAny;
+      }
+
+      function repairCarWithTokens() {
+        const cost = getTokenRepairCost();
+        if (state.tokens < cost) {
+          showToast(`Не хватает токенов (нужно ${cost})`);
+          return;
         }
-        return true;
+        state.tokens -= cost;
+        state.tokenRepairCount += 1;
+        completeCurrentCar(`токены −${cost}`);
       }
 
       function spawnPop(clientX, clientY, text) {
@@ -828,6 +896,110 @@
           state.penaltyDaysLeft = 5;
           addLog(`Не хватило на аренду! Долг: $${state.rentDebt} (штраф -25% автоработы)`);
           showToast(`Долг по аренде: $${state.rentDebt}`);
+        }
+      }
+
+      function renderTools() {
+        const wrap = document.getElementById("tools-list");
+        if (!wrap) return;
+        wrap.innerHTML = TOOLS_DEF.map((t) => {
+          const count = state.tools[t.id] || 0;
+          const cost = getItemCost(t, count);
+          const canBuy = state.cash >= cost;
+          return `
+            <div class="panel p-3 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-extrabold">${t.name}</div>
+                  <span class="panel-2 px-2 py-0.5 text-[11px] font-bold text-amber-300">×${count}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">${t.desc}</div>
+              </div>
+              <button class="btn-primary text-xs w-full" data-buy-tool="${t.id}" ${canBuy ? "" : "disabled"}>
+                Купить за $${cost}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderStaff() {
+        const wrap = document.getElementById("staff-list");
+        if (!wrap) return;
+        wrap.innerHTML = STAFF_DEF.map((s) => {
+          const count = state.staff[s.id] || 0;
+          const cost = getItemCost(s, count);
+          const canBuy = state.cash >= cost;
+          return `
+            <div class="panel p-3 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-extrabold">${s.name}</div>
+                  <span class="panel-2 px-2 py-0.5 text-[11px] font-bold text-sky-300">×${count}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">${s.desc}</div>
+              </div>
+              <button class="btn-primary text-xs w-full" data-buy-staff="${s.id}" ${canBuy ? "" : "disabled"}>
+                Нанять за $${cost}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function pickTrivia() {
+        const idx = Math.floor(Math.random() * TRIVIA_BANK.length);
+        currentTrivia = TRIVIA_BANK[idx];
+        triviaAnswered = false;
+
+        document.getElementById("trivia-topic").textContent = currentTrivia.topic;
+        document.getElementById("trivia-q").textContent = currentTrivia.q;
+        document.getElementById("trivia-feedback").textContent = "Выберите вариант ответа, чтобы получить премию.";
+
+        const opts = shuffle(currentTrivia.opts);
+        const wrap = document.getElementById("trivia-options");
+        wrap.innerHTML = opts.map((opt) => {
+          const safeAttr = opt.replace(/"/g, "&quot;");
+          return `<button class="opt-btn" data-opt="${safeAttr}">${opt}</button>`;
+        }).join("");
+
+        renderInternGate();
+      }
+
+      function renderInternGate() {
+        const hired = hasHiredIntern();
+        const lockedEl = document.getElementById("intern-locked");
+        const boxEl = document.getElementById("trivia-box");
+        lockedEl.classList.toggle("hidden", hired);
+        boxEl.classList.toggle("hidden", !hired);
+
+        if (!hired) return;
+
+        const cdLeft = getTriviaCooldownLeftSec();
+        const newBtn = document.getElementById("btn-new-trivia");
+        const fb = document.getElementById("trivia-feedback");
+
+        if (cdLeft > 0) {
+          newBtn.disabled = true;
+          newBtn.textContent = `КД ${cdLeft}с`;
+          document.querySelectorAll("#trivia-options .opt-btn").forEach((btn) => {
+            btn.disabled = true;
+          });
+          if (triviaAnswered && currentTrivia) {
+            fb.textContent = `Следующий вопрос через ${cdLeft}с. Подсказка: ${currentTrivia.tip}`;
+          }
+        } else {
+          newBtn.disabled = false;
+          newBtn.textContent = "Новый вопрос";
+          if (!currentTrivia) {
+            pickTrivia();
+            return;
+          }
+          if (!triviaAnswered) {
+            document.querySelectorAll("#trivia-options .opt-btn").forEach((btn) => {
+              btn.disabled = false;
+            });
+          }
         }
       }
 
@@ -869,6 +1041,7 @@
         const isWarning = rentDaysLeft <= 3;
 
         document.getElementById("hud-cash").textContent = `$${state.cash}`;
+        document.getElementById("hud-tokens").textContent = String(state.tokens);
         document.getElementById("hud-staff").textContent = String(getStaffCount());
         document.getElementById("hud-day").textContent = String(state.day);
         document.getElementById("hud-day-timer").textContent = `${state.dayTimer}с`;
@@ -889,6 +1062,20 @@
         document.getElementById("day-progress-pct").textContent = `${dayPct}%`;
         document.getElementById("day-progress-bar").style.width = `${dayPct}%`;
 
+        const nextReward = getMilestoneRewardTokens(state.milestoneLevel);
+        const span = Math.max(1, state.milestoneTargetCars - state.milestoneStartCars);
+        const doneInWindow = Math.max(0, state.carsCompleted - state.milestoneStartCars);
+        document.getElementById("milestone-text").textContent =
+          `Веха #${state.milestoneLevel + 1}: ${doneInWindow}/${span} (всего ${state.carsCompleted}/${state.milestoneTargetCars} авто) • Награда: ${nextReward} токенов`;
+
+        const tokenCost = getTokenRepairCost();
+        document.getElementById("token-cost-text").textContent =
+          `Починить авто токенами: ${tokenCost} токенов (починок за токены: ${state.tokenRepairCount})`;
+
+        const repairBtn = document.getElementById("btn-token-repair");
+        repairBtn.disabled = state.tokens < tokenCost;
+        repairBtn.textContent = `⚡ Починить за ${tokenCost} токенов`;
+
         document.getElementById("stat-tap").textContent = `${getTapPower()} ед.`;
         document.getElementById("stat-dps").textContent = `${getDps()} ед./с`;
         document.getElementById("stat-cars").textContent = String(state.carsCompleted);
@@ -904,6 +1091,7 @@
           adminBadge.classList.toggle("hidden", !state.isAdminUsed);
         }
       }
+
       function openAdminModal() {
         document.getElementById("admin-modal").classList.remove("hidden");
       }
@@ -934,7 +1122,14 @@
           document.getElementById("error-banner").classList.add("hidden");
         });
 
-        // Горячая клавиша Ctrl+Alt+A для открытия админки
+        document.getElementById("btn-token-repair").addEventListener("click", () => {
+          repairCarWithTokens();
+          renderHudAndBay();
+          if (state.activeMenu === "tools") renderTools();
+          if (state.activeMenu === "staff") renderStaff();
+          save();
+        });
+
         window.addEventListener("keydown", (e) => {
           if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
             e.preventDefault();
@@ -946,7 +1141,6 @@
           }
         });
 
-        // 5 быстрых тапов/кликов по заголовку в меню «Сохранение»
         document.getElementById("save-title-trigger").addEventListener("click", () => {
           const now = Date.now();
           adminTapTimestamps = adminTapTimestamps.filter((t) => now - t < 1800);
@@ -962,7 +1156,6 @@
           if (e.target.id === "admin-modal") closeAdminModal();
         });
 
-        // Админка: деньги и долг
         document.getElementById("adm-cash-1k").addEventListener("click", () => {
           state.cash += 1000;
           markAdminUsed("Выдано +$1,000");
@@ -975,6 +1168,12 @@
           syncAfterAdminAction("+$10,000");
         });
 
+        document.getElementById("adm-tokens-500").addEventListener("click", () => {
+          state.tokens += 500;
+          markAdminUsed("Выдано +500 токенов");
+          syncAfterAdminAction("+500 токенов");
+        });
+
         document.getElementById("adm-clear-debt").addEventListener("click", () => {
           state.rentDebt = 0;
           state.penaltyDaysLeft = 0;
@@ -982,7 +1181,6 @@
           syncAfterAdminAction("Долг сброшен");
         });
 
-        // Админка: время и аренда
         document.getElementById("adm-day-1").addEventListener("click", () => {
           state.day += 1;
           state.dayTimer = DAY_SECONDS;
@@ -1012,7 +1210,6 @@
           syncAfterAdminAction("Аренда обработана");
         });
 
-        // Админка: персонал и стажёр
         document.getElementById("adm-staff-add").addEventListener("click", () => {
           state.staff.helper = (state.staff.helper || 0) + 1;
           markAdminUsed("Добавлен +1 помощник-стажёр");
@@ -1035,7 +1232,6 @@
           syncAfterAdminAction("КД стажёра сброшен");
         });
 
-        // Админка: сохранения и тесты
         document.getElementById("adm-force-save").addEventListener("click", () => {
           markAdminUsed("Принудительное сохранение");
           save();
@@ -1053,6 +1249,9 @@
         document.getElementById("adm-corrupt-test").addEventListener("click", () => {
           const corruptedRaw = JSON.stringify({
             cash: "NaN",
+            tokens: "NaN",
+            milestoneLevel: -1,
+            tokenRepairCount: "broken",
             day: null,
             dayTimer: "broken",
             rentAmount: -500,
@@ -1073,16 +1272,16 @@
 
         document.getElementById("btn-go-staff").addEventListener("click", () => setMenu("staff"));
 
-        // Мультитач ремонт по кузову (без ночных ограничений)
         document.getElementById("repair-bay").addEventListener("pointerdown", (e) => {
           const tap = getTapPower();
           applyRepairProgress(tap, "тап");
           spawnPop(e.clientX, e.clientY, `+${tap}`);
           renderHudAndBay();
+          if (state.activeMenu === "tools") renderTools();
+          if (state.activeMenu === "staff") renderStaff();
           save();
         });
 
-        // Покупка инструментов (в любое время)
         document.getElementById("tools-list").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-buy-tool]");
           if (!btn) return;
@@ -1100,7 +1299,6 @@
           save();
         });
 
-        // Найм персонала (в любое время)
         document.getElementById("staff-list").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-buy-staff]");
           if (!btn) return;
@@ -1118,7 +1316,6 @@
           save();
         });
 
-        // Вопросы стажёра
         document.getElementById("btn-new-trivia").addEventListener("click", pickTrivia);
 
         document.getElementById("trivia-options").addEventListener("click", (e) => {
@@ -1166,7 +1363,6 @@
           renderInternGate();
         });
 
-        // Сохранение / экспорт / импорт / сброс
         document.getElementById("btn-export-save").addEventListener("click", () => {
           const area = document.getElementById("save-json");
           area.value = JSON.stringify(state, null, 2);
@@ -1189,6 +1385,7 @@
           try {
             const parsed = JSON.parse(rawText);
             state = sanitizeState(parsed);
+            checkMilestoneRewards();
             currentTrivia = null;
             triviaAnswered = false;
             save();
@@ -1228,6 +1425,8 @@
 
         autoWork();
         renderHudAndBay();
+        if (state.activeMenu === "tools") renderTools();
+        if (state.activeMenu === "staff") renderStaff();
         save();
       }
 
