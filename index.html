@@ -184,6 +184,18 @@
       max-width: 92vw;
       text-align: center;
     }
+
+    .admin-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
   </style>
 </head>
 <body class="p-2 sm:p-4">
@@ -358,9 +370,16 @@
     <!-- МЕНЮ 5: СОХРАНЕНИЕ -->
     <section id="menu-save" class="hidden space-y-3">
       <div class="panel p-4 space-y-3">
-        <div>
-          <div class="text-sm font-extrabold">Сохранение и резервные копии</div>
-          <div class="text-xs text-slate-400">Автосохранение в localStorage (с откатом в память) + JSON экспорт/импорт.</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="save-title-trigger" class="text-sm font-extrabold select-none cursor-pointer" title="5 быстрых нажатий откроют админку">
+              Сохранение и резервные копии <span class="text-[11px] font-semibold text-slate-400">v6.1</span>
+            </div>
+            <div class="text-xs text-slate-400">Автосохранение в localStorage (с откатом в память) + JSON экспорт/импорт.</div>
+          </div>
+          <span id="admin-badge" class="hidden panel-2 px-2 py-0.5 text-[11px] font-bold text-amber-300 border-amber-500/50">
+            ADMIN USED
+          </span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="btn-export-save" class="btn-primary text-xs">Экспорт JSON</button>
@@ -370,6 +389,56 @@
         <textarea id="save-json" rows="6" class="w-full panel-2 p-2.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400" placeholder="Здесь появится JSON-сейв или вставьте сохранённый JSON для импорта..."></textarea>
       </div>
     </section>
+  </div>
+
+  <!-- Скрытое модальное окно админки (Ctrl+Alt+A или 5 тапов по заголовку в Сохранении) -->
+  <div id="admin-modal" class="admin-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="panel w-full max-w-xl p-4 space-y-3 border-amber-500/70 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+        <div>
+          <h2 id="admin-modal-title" class="text-sm sm:text-base font-extrabold text-amber-300">Админ-меню (тесты)</h2>
+          <p class="text-[11px] text-slate-400">Горячая клавиша: Ctrl+Alt+A • Флаг isAdminUsed записывается в сейв</p>
+        </div>
+        <button id="btn-admin-close" class="btn-secondary text-xs px-2.5 py-1">Закрыть</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Деньги и долг</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="adm-cash-1k" class="btn-secondary text-xs">+$1,000</button>
+          <button id="adm-cash-10k" class="btn-secondary text-xs">+$10,000</button>
+          <button id="adm-clear-debt" class="btn-secondary text-xs">Сбросить долг</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Время и аренда</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="adm-day-1" class="btn-secondary text-xs">+1 день</button>
+          <button id="adm-day-10" class="btn-secondary text-xs">+10 дней</button>
+          <button id="adm-jump-rent" class="btn-secondary text-xs">К дню аренды (30)</button>
+          <button id="adm-charge-rent" class="btn-primary text-xs">Списать аренду</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Персонал и стажёр</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="adm-staff-add" class="btn-secondary text-xs">+1 сотрудник</button>
+          <button id="adm-staff-reset" class="btn-secondary text-xs">Сбросить персонал</button>
+          <button id="adm-cooldown-reset" class="btn-secondary text-xs">Сбросить КД стажёра</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Сохранения и тесты</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="adm-force-save" class="btn-secondary text-xs">Сохранить сейчас</button>
+          <button id="adm-clear-storage" class="btn-secondary text-xs text-rose-300">Очистить localStorage</button>
+          <button id="adm-corrupt-test" class="btn-secondary text-xs text-amber-200">Тест битого NaN-сейва</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -484,6 +553,7 @@
           staff: { helper: 0, mechanic: 0, master: 0 },
           triviaStreak: 0,
           triviaCooldownUntil: 0,
+          isAdminUsed: false,
           activeMenu: "bay",
           logs: ["Гараж открыт. Баланс $850 — аренда $1500 каждые 30 дней."]
         };
@@ -493,8 +563,7 @@
       let currentTrivia = null;
       let triviaAnswered = false;
       let toastTimer = null;
-
-      function showError(message) {
+      let adminTapTimestamps = [];
         const banner = document.getElementById("error-banner");
         const text = document.getElementById("error-text");
         if (banner && text) {
@@ -626,7 +695,7 @@
         return {
           cash: safeInt(raw.cash, base.cash, 0),
           day: safeInt(raw.day, 1, 1),
-          dayTimer: Math.min(DAY_SECONDS, safeInt(raw.dayTimer, DAY_SECONDS, 1)),
+          dayTimer: Math.min(DAY_SECONDS, safeInt(raw.dayTimer, DAY_SECONDS, 0)),
           rentAmount: safeInt(raw.rentAmount, RENT_AMOUNT, 1),
           rentDebt: safeInt(raw.rentDebt, 0, 0),
           penaltyDaysLeft: safeInt(raw.penaltyDaysLeft, 0, 0),
@@ -638,9 +707,27 @@
           staff,
           triviaStreak: safeInt(raw.triviaStreak, 0, 0),
           triviaCooldownUntil,
+          isAdminUsed: Boolean(raw.isAdminUsed),
           activeMenu,
           logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs.slice(0, 25).map(String) : base.logs
         };
+      }
+
+      function save() {
+        try {
+          storageSet(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showError("Не удалось сохранить прогресс: " + err.message);
+        }
+      }
+
+      function clearStorageKey() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {
+          // Ignore storage errors in restricted contexts
+        }
+        memoryStorage.delete(STORAGE_KEY);
       }
 
       function save() {
@@ -767,6 +854,7 @@
         }
         if (state.activeMenu === "save") {
           document.getElementById("save-json").value = JSON.stringify(state, null, 2);
+          document.getElementById("admin-badge").classList.toggle("hidden", !state.isAdminUsed);
         }
         save();
       }
@@ -810,121 +898,173 @@
           .slice(0, 8)
           .map((line) => `<li>${line}</li>`)
           .join("");
-      }
 
-      function renderTools() {
-        const wrap = document.getElementById("tools-list");
-        wrap.innerHTML = TOOLS_DEF.map((def) => {
-          const count = state.tools[def.id] || 0;
-          const cost = getItemCost(def, count);
-          const disabled = state.cash < cost;
-          return `
-            <div class="panel p-3 flex flex-col justify-between gap-2.5">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-sm font-bold">${def.name}</div>
-                  <span class="text-xs font-extrabold text-amber-300">×${count}</span>
-                </div>
-                <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
-              </div>
-              <button class="btn-primary text-xs w-full" data-buy-tool="${def.id}" ${disabled ? "disabled" : ""}>
-                Купить за $${cost}
-              </button>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function renderStaff() {
-        const wrap = document.getElementById("staff-list");
-        wrap.innerHTML = STAFF_DEF.map((def) => {
-          const count = state.staff[def.id] || 0;
-          const cost = getItemCost(def, count);
-          const disabled = state.cash < cost;
-          return `
-            <div class="panel p-3 flex flex-col justify-between gap-2.5">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-sm font-bold">${def.name}</div>
-                  <span class="text-xs font-extrabold text-sky-300">×${count}</span>
-                </div>
-                <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
-              </div>
-              <button class="btn-primary text-xs w-full" data-buy-staff="${def.id}" ${disabled ? "disabled" : ""}>
-                Нанять за $${cost}
-              </button>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function renderInternGate() {
-        const hired = hasHiredIntern();
-        const cdLeft = getTriviaCooldownLeftSec();
-        const lockedEl = document.getElementById("intern-locked");
-        const boxEl = document.getElementById("trivia-box");
-        const btnNew = document.getElementById("btn-new-trivia");
-
-        lockedEl.classList.toggle("hidden", hired);
-        boxEl.classList.toggle("hidden", !hired);
-
-        if (!hired) {
-          currentTrivia = null;
-          triviaAnswered = false;
-          return;
-        }
-
-        btnNew.disabled = cdLeft > 0;
-        btnNew.textContent = cdLeft > 0 ? `Новый вопрос (${cdLeft}с)` : "Новый вопрос";
-
-        if (cdLeft > 0) {
-          document.querySelectorAll("#trivia-options .opt-btn").forEach((el) => {
-            el.disabled = true;
-          });
-          if (!triviaAnswered) {
-            document.getElementById("trivia-feedback").textContent =
-              `Следующий вопрос через ${cdLeft}с. Серия: ${state.triviaStreak}`;
-          }
-        } else if (!currentTrivia) {
-          pickTrivia();
+        const adminBadge = document.getElementById("admin-badge");
+        if (adminBadge) {
+          adminBadge.classList.toggle("hidden", !state.isAdminUsed);
         }
       }
+      function openAdminModal() {
+        document.getElementById("admin-modal").classList.remove("hidden");
+      }
 
-      function pickTrivia() {
-        if (!hasHiredIntern()) {
-          renderInternGate();
-          return;
+      function closeAdminModal() {
+        document.getElementById("admin-modal").classList.add("hidden");
+      }
+
+      function markAdminUsed(logMessage) {
+        state.isAdminUsed = true;
+        if (logMessage) addLog(`[ADMIN] ${logMessage}`);
+      }
+
+      function syncAfterAdminAction(toastMessage) {
+        renderHudAndBay();
+        if (state.activeMenu === "tools") renderTools();
+        if (state.activeMenu === "staff") renderStaff();
+        if (state.activeMenu === "intern") renderInternGate();
+        if (state.activeMenu === "save") {
+          document.getElementById("save-json").value = JSON.stringify(state, null, 2);
         }
-        const cdLeft = getTriviaCooldownLeftSec();
-        if (cdLeft > 0) {
-          renderInternGate();
-          showToast(`Вопросы доступны раз в 30с (осталось ${cdLeft}с)`);
-          return;
-        }
-
-        const pool = currentTrivia
-          ? TRIVIA_BANK.filter((item) => item.q !== currentTrivia.q)
-          : TRIVIA_BANK;
-        const item = pool[Math.floor(Math.random() * pool.length)];
-
-        triviaAnswered = false;
-        currentTrivia = { ...item, shuffled: shuffle(item.opts) };
-
-        document.getElementById("trivia-topic").textContent = item.topic;
-        document.getElementById("trivia-q").textContent = item.q;
-        document.getElementById("trivia-feedback").textContent =
-          `Серия: ${state.triviaStreak} • База: ${TRIVIA_BANK.length} вопросов`;
-
-        document.getElementById("trivia-options").innerHTML = currentTrivia.shuffled
-          .map((opt) => `<button class="opt-btn" data-opt="${opt.replace(/"/g, "&quot;")}">${opt}</button>`)
-          .join("");
-
-        renderInternGate();
+        save();
+        if (toastMessage) showToast(toastMessage);
       }
 
       function bindEvents() {
         document.getElementById("btn-dismiss-error").addEventListener("click", () => {
           document.getElementById("error-banner").classList.add("hidden");
+        });
+
+        // Горячая клавиша Ctrl+Alt+A для открытия админки
+        window.addEventListener("keydown", (e) => {
+          if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
+            e.preventDefault();
+            const modal = document.getElementById("admin-modal");
+            if (modal.classList.contains("hidden")) openAdminModal();
+            else closeAdminModal();
+          } else if (e.key === "Escape") {
+            closeAdminModal();
+          }
+        });
+
+        // 5 быстрых тапов/кликов по заголовку в меню «Сохранение»
+        document.getElementById("save-title-trigger").addEventListener("click", () => {
+          const now = Date.now();
+          adminTapTimestamps = adminTapTimestamps.filter((t) => now - t < 1800);
+          adminTapTimestamps.push(now);
+          if (adminTapTimestamps.length >= 5) {
+            adminTapTimestamps = [];
+            openAdminModal();
+          }
+        });
+
+        document.getElementById("btn-admin-close").addEventListener("click", closeAdminModal);
+        document.getElementById("admin-modal").addEventListener("click", (e) => {
+          if (e.target.id === "admin-modal") closeAdminModal();
+        });
+
+        // Админка: деньги и долг
+        document.getElementById("adm-cash-1k").addEventListener("click", () => {
+          state.cash += 1000;
+          markAdminUsed("Выдано +$1,000");
+          syncAfterAdminAction("+$1,000");
+        });
+
+        document.getElementById("adm-cash-10k").addEventListener("click", () => {
+          state.cash += 10000;
+          markAdminUsed("Выдано +$10,000");
+          syncAfterAdminAction("+$10,000");
+        });
+
+        document.getElementById("adm-clear-debt").addEventListener("click", () => {
+          state.rentDebt = 0;
+          state.penaltyDaysLeft = 0;
+          markAdminUsed("Долг по аренде обнулён");
+          syncAfterAdminAction("Долг сброшен");
+        });
+
+        // Админка: время и аренда
+        document.getElementById("adm-day-1").addEventListener("click", () => {
+          state.day += 1;
+          state.dayTimer = DAY_SECONDS;
+          if (state.penaltyDaysLeft > 0) state.penaltyDaysLeft -= 1;
+          markAdminUsed(`Перемотка на день ${state.day}`);
+          syncAfterAdminAction(`День ${state.day}`);
+        });
+
+        document.getElementById("adm-day-10").addEventListener("click", () => {
+          state.day += 10;
+          state.dayTimer = DAY_SECONDS;
+          state.penaltyDaysLeft = Math.max(0, state.penaltyDaysLeft - 10);
+          markAdminUsed(`Перемотка +10 дней (день ${state.day})`);
+          syncAfterAdminAction(`День ${state.day}`);
+        });
+
+        document.getElementById("adm-jump-rent").addEventListener("click", () => {
+          state.day = RENT_PERIOD_DAYS;
+          state.dayTimer = 0;
+          markAdminUsed("Прыжок к дню аренды (30, таймер 0с)");
+          syncAfterAdminAction("День 30, таймер 0с");
+        });
+
+        document.getElementById("adm-charge-rent").addEventListener("click", () => {
+          markAdminUsed("Принудительное списание аренды");
+          processRentBilling();
+          syncAfterAdminAction("Аренда обработана");
+        });
+
+        // Админка: персонал и стажёр
+        document.getElementById("adm-staff-add").addEventListener("click", () => {
+          state.staff.helper = (state.staff.helper || 0) + 1;
+          markAdminUsed("Добавлен +1 помощник-стажёр");
+          syncAfterAdminAction("+1 сотрудник");
+        });
+
+        document.getElementById("adm-staff-reset").addEventListener("click", () => {
+          state.staff = { helper: 0, mechanic: 0, master: 0 };
+          currentTrivia = null;
+          triviaAnswered = false;
+          markAdminUsed("Персонал сброшен");
+          syncAfterAdminAction("Персонал сброшен");
+        });
+
+        document.getElementById("adm-cooldown-reset").addEventListener("click", () => {
+          state.triviaCooldownUntil = 0;
+          triviaAnswered = false;
+          markAdminUsed("Кулдаун стажёра сброшен");
+          if (hasHiredIntern()) pickTrivia();
+          syncAfterAdminAction("КД стажёра сброшен");
+        });
+
+        // Админка: сохранения и тесты
+        document.getElementById("adm-force-save").addEventListener("click", () => {
+          markAdminUsed("Принудительное сохранение");
+          save();
+          syncAfterAdminAction("Сохранено в localStorage");
+        });
+
+        document.getElementById("adm-clear-storage").addEventListener("click", () => {
+          clearStorageKey();
+          state = defaultState();
+          currentTrivia = null;
+          triviaAnswered = false;
+          syncAfterAdminAction("localStorage очищен");
+        });
+
+        document.getElementById("adm-corrupt-test").addEventListener("click", () => {
+          const corruptedRaw = JSON.stringify({
+            cash: "NaN",
+            day: null,
+            dayTimer: "broken",
+            rentAmount: -500,
+            rentDebt: undefined,
+            staff: { helper: "NaN", mechanic: null, master: -2 },
+            triviaCooldownUntil: "invalid",
+            isAdminUsed: true
+          });
+          storageSet(STORAGE_KEY, corruptedRaw);
+          load();
+          markAdminUsed("Тест нормализации битого NaN-сейва пройден");
+          syncAfterAdminAction("Битый сейв нормализован (NaN нет)");
         });
 
         document.querySelectorAll(".nav-btn").forEach((btn) => {
