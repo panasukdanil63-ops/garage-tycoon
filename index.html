@@ -1,795 +1,1079 @@
 <!DOCTYPE html>
-<html lang="ru"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f59e0b">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Гараж Кликер">
-  <title>Гаражный Тайкун: Кликер</title>
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23f59e0b'/%3E%3Cpath d='M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z' stroke='%23111827' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%A2%D0%B0%D0%B9%D0%BA%D1%83%D0%BD%3A%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22short_name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1318%22%2C%22theme_color%22%3A%22%23f59e0b%22%7D">
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Гаражный Тайкун: Выживание Автомеханика</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
-    body {
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #2a374d;
+      --text: #eef3fb;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f1318 55%, #07090c 100%);
-      color: #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .mono { font-family: 'JetBrains Mono', monospace; }
-    .panel {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      backdrop-filter: blur(10px);
-    }
-    .car-bay {
       touch-action: manipulation;
-      position: relative;
-      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .panel-2 {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.14s ease;
       cursor: pointer;
     }
-    .car-bay:active .car-svg { transform: scale(0.965); }
-    .car-svg { transition: transform 90ms ease-out; }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.16));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .repair-bay {
+      position: relative;
+      user-select: none;
+      touch-action: none;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.14), transparent 58%),
+        linear-gradient(180deg, #161f2f 0%, #0f1622 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.2s ease;
+    }
+
+    .repair-bay.is-night {
+      border-color: rgba(56, 189, 248, 0.45);
+      background:
+        radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.14), transparent 60%),
+        linear-gradient(180deg, #0d1626 0%, #080d16 100%);
+    }
+
+    .repair-bay:active:not(.is-night) {
+      transform: scale(0.992);
+    }
+
     .float-pop {
       position: absolute;
       pointer-events: none;
-      font-weight: 900;
-      font-size: 1rem;
-      color: #fbbf24;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
-      animation: popUp 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      z-index: 30;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fde68a;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      animation: popUp 0.65s ease-out forwards;
+      z-index: 20;
     }
+
     @keyframes popUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(1.12); }
     }
-    .amber-btn {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #090d16;
-      box-shadow: 0 8px 24px -6px rgba(245, 158, 11, 0.45);
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .amber-btn:hover:not(:disabled) { filter: brightness(1.06); }
-    .amber-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-    .shop-btn {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-2);
     }
-    .shop-btn:hover:not(:disabled) { border-color: #f59e0b; }
-    .shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .car-slide-in { animation: slideIn 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(65px); }
-      to { opacity: 1; transform: translateX(0); }
+
+    .opt-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0b0f17;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 92vw;
+      text-align: center;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.inset-3{inset:0.75rem}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-3\.5{height:0.875rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[690px\]{max-height:690px}.min-h-\[1rem\]{min-height:1rem}.min-h-\[250px\]{min-height:250px}.w-11{width:2.75rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[400px\]{max-width:400px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-\[14px\]{border-radius:14px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/70{border-color:rgb(244 63 94 / 0.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-t-amber-400{--tw-border-opacity:1;border-top-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-rose-950\/95{background-color:rgb(76 5 25 / 0.95)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900\/60{--tw-gradient-from:rgb(15 23 42 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-100\/90{color:rgb(255 228 230 / 0.9)}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.drop-shadow-\[0_14px_24px_rgba\(0\2c 0\2c 0\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 14px 24px rgba(0,0,0,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-200{transition-duration:200ms}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:min-h-\[290px\]{min-height:290px}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.inset-3{inset:0.75rem}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-3\.5{height:0.875rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[690px\]{max-height:690px}.min-h-\[1rem\]{min-height:1rem}.min-h-\[250px\]{min-height:250px}.w-11{width:2.75rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[400px\]{max-width:400px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-\[14px\]{border-radius:14px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/70{border-color:rgb(244 63 94 / 0.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-t-amber-400{--tw-border-opacity:1;border-top-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-rose-950\/95{background-color:rgb(76 5 25 / 0.95)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900\/60{--tw-gradient-from:rgb(15 23 42 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-100\/90{color:rgb(255 228 230 / 0.9)}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.drop-shadow-\[0_14px_24px_rgba\(0\2c 0\2c 0\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 14px 24px rgba(0,0,0,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-200{transition-duration:200ms}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:min-h-\[290px\]{min-height:290px}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+</head>
 <body class="p-2 sm:p-4">
-  <div class="max-w-6xl mx-auto space-y-3">
-    <!-- Верхняя панель -->
-    <header class="panel rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shadow-amber-500/20">
-          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
-            <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
-              <circle cx="32" cy="32" r="20" fill="#f59e0b"></circle>
-              <path d="M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z" stroke="#111827" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-            </svg>
-          </div>
-        </div>
+  <div class="max-w-3xl mx-auto space-y-3">
+    <!-- Глобальный баннер ошибок и отказов промисов -->
+    <div id="error-banner" class="hidden panel p-3 border-red-500 bg-red-950/70 text-red-200 text-xs sm:text-sm">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-400 leading-none">
-            ГАРАЖНЫЙ ТАЙКУН: КЛИКЕР
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
-            Выживание автомеханика • Автосохранение
-          </p>
+          <div class="font-bold">Ошибка выполнения</div>
+          <div id="error-text" class="mt-0.5 break-words"></div>
         </div>
+        <button id="btn-dismiss-error" class="btn-secondary text-xs px-2 py-1">Скрыть</button>
+      </div>
+    </div>
+
+    <!-- Компактный HUD -->
+    <header class="panel p-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Гаражный Тайкун</h1>
+        <p class="text-[11px] text-slate-400">Выживание автомеханика • мультитач и смены</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
-          <div class="text-[10px] uppercase text-slate-400 font-bold">Касса</div>
-          <div id="stat-cash" class="text-sm sm:text-base font-black text-emerald-400 mono">$1&nbsp;030</div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-amber-300">
+          Баланс: <span id="hud-cash">$850</span>
         </div>
-        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
-          <div class="text-[10px] uppercase text-slate-400 font-bold">Сдано</div>
-          <div id="stat-cars" class="text-sm sm:text-base font-black text-white mono">1</div>
+        <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-sky-300">
+          Персонал: <span id="hud-staff">0</span>
         </div>
-        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
-          <div class="text-[10px] uppercase text-slate-400 font-bold">Смена</div>
-          <div id="stat-tier" class="text-sm sm:text-base font-black text-amber-400 mono">Ур. 1</div>
-        </div>
-
-        <button id="btn-shift" class="shop-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300 transition">☀️ ДЕНЬ</button>
-        <button id="btn-download" class="amber-btn px-3 py-2 rounded-xl text-xs font-black transition">
-          💾 Скачать
+        <button id="btn-toggle-phase" class="panel-2 px-2.5 py-1.5 text-xs font-extrabold cursor-pointer">
+          <span id="hud-phase">☀️ День</span>
+          <span id="hud-timer" class="text-slate-400 ml-1">60с</span>
         </button>
       </div>
     </header>
 
-    <!-- Основная сетка -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      <!-- Левая колонка: Подъёмник -->
-      <section class="lg:col-span-7 panel rounded-2xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+    <!-- Навигация по меню (всегда доступна днём и ночью) -->
+    <nav class="grid grid-cols-5 gap-1.5" aria-label="Меню игры">
+      <button class="nav-btn active" data-menu="bay">Бокс</button>
+      <button class="nav-btn" data-menu="tools">Инструменты</button>
+      <button class="nav-btn" data-menu="staff">Персонал</button>
+      <button class="nav-btn" data-menu="intern">Стажёр</button>
+      <button class="nav-btn" data-menu="save">Сохранение</button>
+    </nav>
+
+    <!-- МЕНЮ 1: БОКС -->
+    <section id="menu-bay" class="space-y-3">
+      <div id="repair-bay" class="repair-bay p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <div id="car-class" class="text-[11px] uppercase tracking-wider font-extrabold text-amber-400">Капризный</div>
-            <h2 id="car-name" class="text-lg sm:text-xl font-black text-white leading-tight">Peugeot 308 (француз)</h2>
+            <div id="car-name" class="text-base sm:text-lg font-extrabold">Седан «Ласточка»</div>
+            <div id="car-stage" class="text-xs text-slate-300">Этап 1/3: Ходовая и тормоза</div>
           </div>
           <div class="text-right">
-            <div class="text-[11px] text-slate-400 font-semibold">Выплата</div>
-            <div id="car-payout" class="text-base sm:text-lg font-black text-emerald-400 mono">$1&nbsp;400</div>
+            <div class="text-[11px] text-slate-400">Награда за авто</div>
+            <div id="car-reward" class="text-sm sm:text-base font-extrabold text-emerald-400">$300</div>
           </div>
         </div>
 
-        <!-- Поломка и этапы -->
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs sm:text-sm text-slate-200 font-semibold">
-            Поломка: <span id="car-fault" class="text-amber-300 font-bold">Замена цепей ГРМ</span>
-          </div>
-          <div id="car-stage" class="text-xs font-bold text-slate-400 mono">Этап 1/5</div>
-        </div>
-
-        <!-- Зона кликов по машине -->
-        <div id="car-bay" class="car-bay rounded-2xl bg-gradient-to-b from-slate-900/60 to-slate-950 border border-slate-800/90 min-h-[250px] sm:min-h-[290px] flex flex-col items-center justify-center p-4">
-          <div id="loading-overlay" class="text-center space-y-2 hidden">
-            <div class="w-9 h-9 mx-auto rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
-            <div id="loading-text" class="text-xs font-bold text-slate-300">Следующее авто на подъёмнике...</div>
-          </div>
-
-          <svg id="car-svg" viewBox="0 0 420 170" class="car-svg w-full max-w-[400px] h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] car-slide-in">
-            <ellipse cx="210" cy="152" rx="165" ry="12" fill="rgba(0,0,0,0.55)"></ellipse>
-            <path id="car-body" d="M45 112 L68 74 L132 68 L178 36 L278 36 L326 70 L376 80 L386 114 L364 128 L64 128 Z" fill="#c084fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"></path>
-            <path d="M182 46 L270 46 L306 72 L152 72 Z" fill="#0f172a" opacity="0.82"></path>
-            <rect x="62" y="88" width="24" height="14" rx="4" fill="#fde047"></rect>
-            <rect x="352" y="88" width="24" height="14" rx="4" fill="#ef4444"></rect>
-            <circle cx="118" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5"></circle>
-            <circle cx="118" cy="128" r="12" fill="#cbd5e1"></circle>
-            <circle cx="318" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5"></circle>
-            <circle cx="318" cy="128" r="12" fill="#cbd5e1"></circle>
+        <!-- SVG-силуэт автомобиля -->
+        <div class="my-2 flex justify-center">
+          <svg viewBox="0 0 360 120" class="w-full max-w-md h-auto" aria-hidden="true">
+            <ellipse cx="180" cy="106" rx="145" ry="9" fill="rgba(0,0,0,0.45)" />
+            <path d="M52 82 L68 52 L122 33 L228 33 L276 54 L314 63 L320 84 Z"
+                  fill="#1e293b" stroke="#64748b" stroke-width="2.5" />
+            <path d="M128 40 L176 40 L176 58 L112 58 Z" fill="#0f172a" opacity="0.9" />
+            <path d="M185 40 L224 40 L256 58 L185 58 Z" fill="#0f172a" opacity="0.9" />
+            <circle cx="106" cy="86" r="22" fill="#090d14" stroke="#94a3b8" stroke-width="4" />
+            <circle cx="106" cy="86" r="9" fill="#475569" />
+            <circle cx="266" cy="86" r="22" fill="#090d14" stroke="#94a3b8" stroke-width="4" />
+            <circle cx="266" cy="86" r="9" fill="#475569" />
+            <rect x="304" y="67" width="12" height="8" rx="2" fill="#fde047" />
+            <rect x="52" y="66" width="10" height="9" rx="2" fill="#ef4444" />
           </svg>
-
-          <!-- Карточка вопроса от стажёра -->
-          <div id="intern-modal" class="hidden absolute inset-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 p-4 flex flex-col justify-center gap-3 z-20">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase tracking-wider text-amber-400">🙋 Стажёр спрашивает</span>
-              <span class="text-[11px] text-slate-400">Бонус за верный ответ</span>
-            </div>
-            <p id="intern-question" class="text-sm font-bold text-white leading-snug"></p>
-            <div id="intern-answers" class="grid grid-cols-1 gap-2"></div>
-          </div>
-
-          <!-- Плашка критической ошибки -->
-          <div id="error-modal" class="absolute inset-3 rounded-2xl bg-rose-950/95 border border-rose-500/70 p-4 flex flex-col items-center justify-center text-center gap-3 z-20 hidden">
-            <div class="text-sm font-black text-rose-200">⚠️ Сорвало резьбу / перегрев!</div>
-            <p id="error-text" class="text-xs text-rose-100/90 max-w-sm">Прикипел болт на жгут проводки «француза». Нужен ручной контроль.</p>
-            <button id="btn-fix-error" class="amber-btn px-4 py-2 rounded-xl text-xs font-black">
-              🔧 Устранить сбой
-            </button>
-          </div>
         </div>
 
-        <!-- Прогресс ремонта машины -->
+        <!-- Прогресс ремонта -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span id="repair-label" class="text-slate-300">Тапай по машине (можно двумя пальцами!)</span>
-            <span id="repair-pct" class="text-amber-400 mono">0%</span>
+          <div class="flex justify-between text-xs font-bold">
+            <span id="bay-status-text">Тапай по авто (поддерживается мультитач)</span>
+            <span id="bay-progress-pct">0%</span>
           </div>
-          <div class="w-full h-3.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
-            <div id="repair-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <!-- Прогресс смены до каждых 10 авто -->
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
-            <span id="tier-progress-text">До следующей смены: 1 / 10 авто</span>
-            <span id="dps-text" class="mono text-emerald-400">+0.0 рем/сек</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-            <div id="tier-bar" class="h-full bg-amber-400/80 transition-all duration-200" style="width: 10%;"></div>
+          <div class="w-full h-3.5 bg-slate-900/90 border border-slate-700 rounded-full overflow-hidden">
+            <div id="bay-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Лог гаража -->
-        <div id="log-box" class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-2.5 h-24 overflow-y-auto text-[11px] mono space-y-1 text-slate-300"><div>[18:23:18] Сдан Ford Focus II (Жгут проводки «француза») — +$780</div><div>[18:23:18] Сбой устранён, продолжаем ремонт.</div><div>[18:23:13] Гараж открыт. Днём крутим гайки, ночью качаем инструменты.</div><div>[17:51:10] Гараж открыт. Днём крутим гайки, ночью качаем инструменты.</div></div>
-      </section>
-
-      <!-- Правая колонка: Магазин и экспорт -->
-      <aside class="lg:col-span-5 panel rounded-2xl p-4 flex flex-col max-h-[690px]">
-        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800 mb-3">
-          <button id="tab-tools" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow">
-            🛠️ Инструменты
-          </button>
-          <button id="tab-staff" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
-            👷 Персонал
-          </button>
-          <button id="tab-save" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
-            💾 Экспорт
-          </button>
+        <div id="night-overlay-note" class="hidden mt-3 panel-2 p-2.5 text-xs text-sky-200 text-center font-semibold">
+          🌙 Ночная смена: ремонт, авторабота и покупка рабочих действий заблокированы. Меню и сохранения доступны.
         </div>
+      </div>
 
-        <div id="day-lock-banner" class="mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-center">
-          <div class="text-xs font-bold text-amber-300">☀️ СЕЙЧАС ДЕНЬ — МАГАЗИН ЗАКРЫТ</div>
-          <p class="text-[11px] text-slate-300 mt-0.5">Прокачивать гараж можно только <strong>ночью</strong>. Нажми «ДЕНЬ» сверху, чтобы сменить время.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="panel p-2.5">
+          <div class="text-[11px] text-slate-400">Сила тапа</div>
+          <div id="stat-tap" class="text-sm font-extrabold text-amber-300">12 ед.</div>
         </div>
-
-        <div id="list-tools" class="space-y-2.5 overflow-y-auto flex-1 pr-1"><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Синяя изолента <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Держит всё, кроме совести. (+8/тап)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$120</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Трещотка Cr-V <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Быстрее срывает прикипевший крепёж. (+22/тап)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$450</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Сканер OBD-Pro <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Меньше лишних разборок. (+58/тап)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$1&nbsp;400</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Пневмоинструмент <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Мощный удар по клину и ГБЦ. (+145/тап)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$3&nbsp;800</button>
-        </div></div>
-        <div id="list-staff" class="hidden space-y-2.5 overflow-y-auto flex-1 pr-1"><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Стажёр <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Медленно помогает, но часто задаёт вопросы. (+1.2/сек)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$350</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Автоэлектрик <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Разбирается в датчиках и проводке. (+4.5/сек)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$1&nbsp;600</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Моторист <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Тянет ГБЦ и цепи по мануалу. (+12.5/сек)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$4&nbsp;600</button>
-        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-extrabold text-white">Кофеварка в гараж <span class="text-amber-400 mono text-xs">×0</span></div>
-            <div class="text-[11px] text-slate-400">Бодрит всех в смене (+к авторемонту). (+6.5/сек)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$2&nbsp;200</button>
-        </div></div>
-
-        <div id="list-save" class="hidden space-y-3 overflow-y-auto flex-1 pr-1">
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
-            <div class="text-sm font-black text-amber-400">📲 Как добавить на экран телефона</div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              В игру вшиты SVG-иконка, фавикон и манифест. Открой файл в браузере и нажми <strong>«На экран Домой»</strong> — получится отдельный кликер.
-            </p>
-          </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-            <div class="text-sm font-bold text-white">Автономный файл (.html)</div>
-            <button id="btn-export-tab" class="amber-btn w-full py-2.5 px-4 rounded-xl font-black text-sm">
-              💾 Скачать garage_tycoon.html
-            </button>
-            <button id="btn-copy-status" class="shop-btn w-full py-2.5 px-4 rounded-xl font-bold text-xs text-slate-200">
-              📋 Скопировать сводку прогресса
-            </button>
-            <button id="btn-reset-save" class="shop-btn w-full py-2 px-4 rounded-xl font-bold text-xs text-rose-300">
-              🗑️ Сбросить сохранение
-            </button>
-            <div id="save-feedback" class="text-xs text-emerald-400 min-h-[1rem] mono"></div>
-          </div>
+        <div class="panel p-2.5">
+          <div class="text-[11px] text-slate-400">Авторабота/сек</div>
+          <div id="stat-dps" class="text-sm font-extrabold text-sky-300">0 ед./с</div>
         </div>
-      </aside>
-    </main>
+        <div class="panel p-2.5 col-span-2 sm:col-span-1">
+          <div class="text-[11px] text-slate-400">Сдано авто</div>
+          <div id="stat-cars" class="text-sm font-extrabold text-emerald-300">0</div>
+        </div>
+      </div>
+
+      <div class="panel p-3">
+        <div class="text-xs font-bold text-slate-300 mb-1.5">Журнал смены</div>
+        <ul id="log-list" class="space-y-1 text-xs text-slate-400 max-h-36 overflow-y-auto"></ul>
+      </div>
+    </section>
+
+    <!-- МЕНЮ 2: ИНСТРУМЕНТЫ -->
+    <section id="menu-tools" class="hidden space-y-2.5">
+      <div class="panel p-3 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold">Инструменты</div>
+          <div class="text-xs text-slate-400">Усиливают ручной ремонт (ночью покупки заблокированы)</div>
+        </div>
+        <span id="tools-night-badge" class="hidden text-xs font-bold text-sky-300">🌙 Ночь</span>
+      </div>
+      <div id="tools-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- МЕНЮ 3: ПЕРСОНАЛ -->
+    <section id="menu-staff" class="hidden space-y-2.5">
+      <div class="panel p-3 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold">Персонал и помощники</div>
+          <div class="text-xs text-slate-400">Днём работают автоматически. Найм открывает экзамен стажёра.</div>
+        </div>
+        <span id="staff-night-badge" class="hidden text-xs font-bold text-sky-300">🌙 Ночь</span>
+      </div>
+      <div id="staff-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- МЕНЮ 4: СТАЖЁР -->
+    <section id="menu-intern" class="hidden space-y-3">
+      <div id="intern-locked" class="panel p-5 text-center space-y-2">
+        <div class="text-base font-extrabold">🔒 Экзамен стажёра закрыт</div>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Сначала наймите хотя бы одного сотрудника во вкладке <b>Персонал</b>, чтобы открыть вопросы и премии.
+        </p>
+        <button id="btn-go-staff" class="btn-primary text-xs sm:text-sm mt-1">Перейти в Персонал</button>
+      </div>
+
+      <div id="trivia-box" class="hidden panel p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="trivia-topic" class="panel-2 px-2.5 py-1 text-xs font-bold text-amber-300">Тема</span>
+          <button id="btn-new-trivia" class="btn-secondary text-xs">Новый вопрос</button>
+        </div>
+        <div id="trivia-q" class="text-sm sm:text-base font-bold leading-snug"></div>
+        <div id="trivia-options" class="space-y-2"></div>
+        <div id="trivia-feedback" class="panel-2 p-2.5 text-xs text-slate-300 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- МЕНЮ 5: СОХРАНЕНИЕ -->
+    <section id="menu-save" class="hidden space-y-3">
+      <div class="panel p-4 space-y-3">
+        <div>
+          <div class="text-sm font-extrabold">Сохранение и резервные копии</div>
+          <div class="text-xs text-slate-400">Автосохранение в localStorage (с откатом в память) + JSON экспорт/импорт.</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-save" class="btn-primary text-xs">Экспорт JSON</button>
+          <button id="btn-import-save" class="btn-secondary text-xs">Импорт JSON</button>
+          <button id="btn-reset-save" class="btn-secondary text-xs text-red-300 border-red-800/70">Сбросить прогресс</button>
+        </div>
+        <textarea id="save-json" rows="6" class="w-full panel-2 p-2.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400" placeholder="Здесь появится JSON-сейв или вставьте сохранённый JSON для импорта..."></textarea>
+      </div>
+    </section>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script>
-    const STORAGE_KEY = "garage_tycoon_clicker_v1";
+    (function () {
+      "use strict";
 
-    // Реалистичные поломки в долларах ($)
-    const FAULTS = [
-      { name: "Датчик коленвала", price: 300, stages: 2 },
-      { name: "Катушка зажигания и свечи", price: 240, stages: 2 },
-      { name: "Течь радиатора / патрубка", price: 360, stages: 3 },
-      { name: "Ступичный подшипник", price: 280, stages: 3 },
-      { name: "Прокладка ГБЦ", price: 1000, stages: 5 },
-      { name: "Стук 4-го цилиндра (EJ)", price: 1650, stages: 6 },
-      { name: "Замена цепей ГРМ", price: 1400, stages: 5 },
-      { name: "Ремонт турбины", price: 1250, stages: 5 },
-      { name: "Блок SBC / пневмостойка", price: 1550, stages: 4 },
-      { name: "Жгут проводки «француза»", price: 780, stages: 4 }
-    ];
+      const STORAGE_KEY = "garage_tycoon_v5_save";
+      const CYCLE_SECONDS = 60;
+      const TRIVIA_COOLDOWN_MS = 30000;
 
-    // Автопарк от Lada до Мерсов, Subaru и JDM
-    const CARS = [
-      { name: "Lada Granta", cls: "Бюджет", color: "#94a3b8", minTier: 1, weight: 24 },
-      { name: "Lada Azimut", cls: "Кроссовер", color: "#38bdf8", minTier: 1, weight: 18 },
-      { name: "Ford Focus II", cls: "Европа", color: "#60a5fa", minTier: 1, weight: 18 },
-      { name: "Peugeot 308 (француз)", cls: "Капризный", color: "#c084fc", minTier: 1, weight: 14 },
-      { name: "VW Passat B5+", cls: "Седан", color: "#cbd5e1", minTier: 2, weight: 16 },
-      { name: "Toyota Camry XV40", cls: "Надёжный", color: "#e2e8f0", minTier: 2, weight: 15 },
-      { name: "Mercedes-Benz W124", cls: "Легенда", color: "#1e293b", minTier: 2, weight: 14 },
-      { name: "Subaru Impreza WRX", cls: "Боксёр", color: "#2563eb", minTier: 3, weight: 14 },
-      { name: "BMW E34 525i", cls: "Классика", color: "#334155", minTier: 3, weight: 13 },
-      { name: "Audi A6 C6", cls: "Бизнес", color: "#9ca3af", minTier: 3, weight: 12 },
-      { name: "Mercedes-Benz W211 E500", cls: "Премиум", color: "#475569", minTier: 4, weight: 12 },
-      { name: "Nissan Skyline GT-R R32", cls: "JDM-икона", color: "#0ea5e9", minTier: 4, weight: 10 },
-      { name: "Mitsubishi Lancer Evo IX", cls: "Ралли", color: "#f8fafc", minTier: 5, weight: 10 }
-    ];
+      // Память-фолбэк, если localStorage недоступен
+      const memoryStorage = new Map();
 
-    const TOOLS = [
-      { id: "tape", name: "Синяя изолента", desc: "Держит всё, кроме совести.", baseCost: 120, power: 8 },
-      { id: "ratchet", name: "Трещотка Cr-V", desc: "Быстрее срывает прикипевший крепёж.", baseCost: 450, power: 22 },
-      { id: "scanner", name: "Сканер OBD-Pro", desc: "Меньше лишних разборок.", baseCost: 1400, power: 58 },
-      { id: "lift", name: "Пневмоинструмент", desc: "Мощный удар по клину и ГБЦ.", baseCost: 3800, power: 145 }
-    ];
+      const CAR_TIERS = [
+        {
+          name: "Седан «Ласточка»",
+          reward: 300,
+          stages: [
+            { label: "Ходовая и тормоза", need: 120 },
+            { label: "Замена масла и фильтров", need: 160 },
+            { label: "Полировка и тест-драйв", need: 190 }
+          ]
+        },
+        {
+          name: "Универсал «Дачник»",
+          reward: 650,
+          stages: [
+            { label: "Сцепление и КПП", need: 220 },
+            { label: "Подвеска и сайлентблоки", need: 260 },
+            { label: "Электрика и оптика", need: 310 }
+          ]
+        },
+        {
+          name: "Внедорожник «Тайга»",
+          reward: 1250,
+          stages: [
+            { label: "Раздатка и мосты", need: 380 },
+            { label: "Выхлоп и турбина", need: 440 },
+            { label: "Броня и сход-развал", need: 520 }
+          ]
+        },
+        {
+          name: "Спорткупе «Вектор»",
+          reward: 2100,
+          stages: [
+            { label: "Карбоновый обвес", need: 600 },
+            { label: "Настройка ЭБУ и впуска", need: 720 },
+            { label: "Керамические тормоза", need: 860 }
+          ]
+        }
+      ];
 
-    const STAFF = [
-      { id: "intern", name: "Стажёр", desc: "Медленно помогает, но часто задаёт вопросы.", baseCost: 350, rps: 1.2 },
-      { id: "electric", name: "Автоэлектрик", desc: "Разбирается в датчиках и проводке.", baseCost: 1600, rps: 4.5 },
-      { id: "motorist", name: "Моторист", desc: "Тянет ГБЦ и цепи по мануалу.", baseCost: 4600, rps: 12.5 },
-      { id: "coffee", name: "Кофеварка в гараж", desc: "Бодрит всех в смене (+к авторемонту).", baseCost: 2200, rps: 6.5 }
-    ];
+      const TOOLS_DEF = [
+        { id: "wrench", name: "Динамометрический ключ", desc: "+8 к силе тапа", baseCost: 180, mult: 1.55, tapBonus: 8 },
+        { id: "impact", name: "Пневмогайковёрт", desc: "+22 к силе тапа", baseCost: 520, mult: 1.62, tapBonus: 22 },
+        { id: "scanner", name: "Диагностический сканер", desc: "+55 к силе тапа", baseCost: 1350, mult: 1.68, tapBonus: 55 }
+      ];
 
-    const INTERN_QUESTIONS = [
-      {
-        q: "Шеф, колёсные болты тянуть до характерного хруста?",
-        correct: "Нет, по моменту динамометрическим ключом",
-        wrong: ["Да, пока не перестанет крутиться", "Капнуть фиксатора и заварить"]
-      },
-      {
-        q: "Куда лить антифриз — в расширительный или в бачок омывателя?",
-        correct: "В систему охлаждения, омывайку не трогать",
-        wrong: ["В омыватель, чтобы стекло не мёрзло", "Смешать с моторным маслом"]
-      },
-      {
-        q: "Метки ГРМ не совпали на один зуб — заводим проверить?",
-        correct: "Нет, сначала выставляем метки заново",
-        wrong: ["Заводим, сам притрётся", "Снимаем ремень и едем на АКБ"]
+      const STAFF_DEF = [
+        { id: "helper", name: "Помощник-стажёр", desc: "+10 автоработы/с (открывает экзамен)", baseCost: 260, mult: 1.58, dps: 10 },
+        { id: "mechanic", name: "Автомеханик", desc: "+28 автоработы/с", baseCost: 780, mult: 1.62, dps: 28 },
+        { id: "master", name: "Мастер-приёмщик", desc: "+75 автоработы/с", baseCost: 1950, mult: 1.66, dps: 75 }
+      ];
+
+      // 28 лёгких практических вопросов по 6 категориям
+      const TRIVIA_BANK = [
+        { topic: "Масла и жидкости", q: "Зачем в двигателе нужно моторное масло?", opts: ["Снижать трение и охлаждать детали", "Заряжать аккумулятор", "Очищать стекло фары", "Поднимать давление в шинах"], ans: "Снижать трение и охлаждать детали", tip: "Масло создаёт плёнку между трущимися деталями и отводит тепло." },
+        { topic: "Масла и жидкости", q: "Что обычно заливают в бачок омывателя зимой?", opts: ["Незамерзающую жидкость", "Тормозную жидкость", "Трансмиссионное масло", "Электролит"], ans: "Незамерзающую жидкость", tip: "Вода на морозе замерзает и может порвать бачок или трубки." },
+        { topic: "Масла и жидкости", q: "Какая жидкость отвечает за передачу усилия на суппорты?", opts: ["Тормозная жидкость", "Охлаждающая жидкость", "Гидроусилитель руля", "Омыватель"], ans: "Тормозная жидкость", tip: "Тормозная жидкость почти не сжимается и гигроскопична." },
+        { topic: "Масла и жидкости", q: "Какой цвет чаще всего у антифриза/тосола?", opts: ["Зелёный, красный или синий", "Чёрный как гудрон", "Прозрачный как спирт", "Белый как мел"], ans: "Зелёный, красный или синий", tip: "Краситель помогает отличать охлаждающую жидкость от других." },
+        { topic: "Шины и колёса", q: "Что проверяют манометром на колесе?", opts: ["Давление воздуха", "Толщину диска сцепления", "Уровень масла", "Напряжение генератора"], ans: "Давление воздуха", tip: "Правильное давление влияет на износ протектора и тормозной путь." },
+        { topic: "Шины и колёса", q: "Зачем нужна балансировка колёс?", opts: ["Убрать вибрацию на скорости", "Увеличить клиренс", "Снизить расход омывайки", "Поменять развал"], ans: "Убрать вибрацию на скорости", tip: "Дисбаланс бьёт по рулю и ускоряет износ ступицы." },
+        { topic: "Шины и колёса", q: "Что означает «зима» на шинах чаще всего?", opts: ["Маркировка M+S или снежинка", "Надпись DOT 0000", "Символ молнии", "Буква R на диске"], ans: "Маркировка M+S или снежинка", tip: "Зимняя резина мягче на морозе и имеет ламели." },
+        { topic: "Шины и колёса", q: "Какой ключ нужен для откручивания колёсных болтов?", opts: ["Баллонный ключ", "Разводной сантехнический", "Щуп масляный", "Съёмник масляных фильтров"], ans: "Баллонный ключ", tip: "Колёсные гайки и болты затягивают с большим моментом." },
+        { topic: "Тормоза", q: "Какой звук часто говорит об износе тормозных колодок?", opts: ["Скрип или скрежет при торможении", "Щелчки поворотника", "Шум печки", "Бульканье в бачке"], ans: "Скрип или скрежет при торможении", tip: "На многих колодках есть металлическая пластина-пискун." },
+        { topic: "Тормоза", q: "Что такое тормозной диск?", opts: ["Вращающийся элемент, по которому сжимают колодки", "Деталь выхлопной трубы", "Крышка радиатора", "Датчик топлива"], ans: "Вращающийся элемент, по которому сжимают колодки", tip: "При торможении кинетическая энергия переходит в тепло." },
+        { topic: "Тормоза", q: "Зачем нужна система ABS?", opts: ["Не даёт колёсам заблокироваться при торможении", "Автоматически качает шины", "Греет салон", "Меняет передачи"], ans: "Не даёт колёсам заблокироваться при торможении", tip: "Сохраняется управляемость при резком торможении." },
+        { topic: "Электрика", q: "Какое номинальное напряжение у стандартного АКБ легковушки?", opts: ["Около 12 В", "220 В", "3 В", "480 В"], ans: "Около 12 В", tip: "При работающем генераторе на клеммах обычно ~13.8–14.5 В." },
+        { topic: "Электрика", q: "Что заряжает аккумулятор во время езды?", opts: ["Генератор", "Стартер", "Радиатор", "Домкрат"], ans: "Генератор", tip: "Стартер лишь запускает мотор, а генератор питает сеть." },
+        { topic: "Электрика", q: "Зачем в блоке предохранителей нужны предохранители?", opts: ["Защищают проводку от перегрузки и КЗ", "Увеличивают яркость фар", "Охлаждают салон", "Держат бампер"], ans: "Защищают проводку от перегрузки и КЗ", tip: "Перегоревший предохранитель дешевле ремонта жгута." },
+        { topic: "Электрика", q: "Какую клемму обычно снимают первой при работах с АКБ?", opts: ["Минусовую (-)", "Плюсовую (+)", "Обе одновременно", "Никакую"], ans: "Минусовую (-)", tip: "Снятие минуса снижает риск короткого замыкания на кузов." },
+        { topic: "Двигатель", q: "Зачем нужен воздушный фильтр двигателя?", opts: ["Очищает воздух от пыли перед цилиндрами", "Фильтрует выхлоп", "Греет масло", "Качает топливо"], ans: "Очищает воздух от пыли перед цилиндрами", tip: "Абразивная пыль быстро изнашивает поршневую." },
+        { topic: "Двигатель", q: "Что делает свеча зажигания в бензиновом моторе?", opts: ["Даёт искру для воспламенения смеси", "Крутит коленвал", "Качает антифриз", "Держит ремень ГРМ"], ans: "Даёт искру для воспламенения смеси", tip: "В дизелях вместо искры чаще работают калильные свечи и сжатие." },
+        { topic: "Двигатель", q: "Зачем нужен термостат в системе охлаждения?", opts: ["Помогает мотору быстрее прогреться и держит температуру", "Снижает давление масла", "Чистит форсунки", "Включает дворники"], ans: "Помогает мотору быстрее прогреться и держит температуру", tip: "Он открывает большой круг радиатора при достижении рабочей температуры." },
+        { topic: "Двигатель", q: "Что показывает тахометр на приборной панели?", opts: ["Обороты двигателя в минуту", "Скорость в км/ч", "Остаток топлива", "Пробег"], ans: "Обороты двигателя в минуту", tip: "Обычно измеряется в тысячах об/мин (x1000 RPM)." },
+        { topic: "Безопасность и сервис", q: "Что обязательно ставят под поднятое домкратом авто?", opts: ["Страховочные опоры (подставки)", "Канистру с маслом", "Запасное колесо под капот", "Огнетушитель на крышу"], ans: "Страховочные опоры (подставки)", tip: "Один домкрат не заменяет надёжную опору при работе под машиной." },
+        { topic: "Безопасность и сервис", q: "Зачем нужен динамометрический ключ?", opts: ["Затягивать крепёж с заданным моментом", "Откручивать масляные фильтры", "Проверять плотность электролита", "Мерить компрессию"], ans: "Затягивать крепёж с заданным моментом", tip: "Перетяжка срывает резьбу, недотяжка грозит откручиванием." },
+        { topic: "Безопасность и сервис", q: "Где проверяют уровень масла на большинстве авто?", opts: ["Масляным щупом", "Через крышку радиатора", "По датчику омывателя", "Через выхлопную трубу"], ans: "Масляным щупом", tip: "Проверку обычно делают на ровной площадке." },
+        { topic: "Безопасность и сервис", q: "Какой инструмент нужен для подъёма одного края авто?", opts: ["Домкрат", "Мультиметр", "Штангенциркуль", "Компрессометр"], ans: "Домкрат", tip: "Домкрат поднимает кузов для замены колеса или осмотра." },
+        { topic: "Безопасность и сервис", q: "Зачем нужен салонный фильтр?", opts: ["Очищает воздух, поступающий в салон", "Увеличивает тягу мотора", "Снижает шум выхлопа", "Держит аккумулятор"], ans: "Очищает воздух, поступающий в салон", tip: "Забитый фильтр ухудшает обдув стёкол." },
+        { topic: "Безопасность и сервис", q: "Что означает значок «Check Engine»?", opts: ["Ошибка в системе управления двигателем", "Пора долить омывайку", "Открыт багажник", "Включён дальний свет"], ans: "Ошибка в системе управления двигателем", tip: "Точную причину считывают сканером кодов неисправностей." },
+        { topic: "Безопасность и сервис", q: "Зачем нужен масляный фильтр?", opts: ["Задерживает продукты износа и нагар в масле", "Охлаждает тормоза", "Смешивает бензин с воздухом", "Натягивает ремень"], ans: "Задерживает продукты износа и нагар в масле", tip: "Меняется вместе с моторным маслом." },
+        { topic: "Безопасность и сервис", q: "Что делают при проколе боковины шины с сильным разрывом?", opts: ["Меняют колесо / шину, ремонт часто ненадёжен", "Качают до 5 атм", "Заливают герметик в бак", "Снимают суппорт"], ans: "Меняют колесо / шину, ремонт часто ненадёжен", tip: "Боковина испытывает сильные изгибы при движении." },
+        { topic: "Безопасность и сервис", q: "Зачем нужна смазка на направляющих суппорта?", opts: ["Чтобы колодки равномерно отходили и не клинили", "Чтобы тормоза не работали", "Для запаха в салоне", "Для защиты фар"], ans: "Чтобы колодки равномерно отходили и не клинили", tip: "Заклинившие направляющие ведут к перегреву и перекосу." }
+      ];
+
+      function defaultState() {
+        return {
+          cash: 850,
+          phase: "day", // "day" | "night"
+          shiftLeft: CYCLE_SECONDS,
+          carIndex: 0,
+          stageIndex: 0,
+          stageProgress: 0,
+          carsCompleted: 0,
+          tools: { wrench: 0, impact: 0, scanner: 0 },
+          staff: { helper: 0, mechanic: 0, master: 0 },
+          triviaStreak: 0,
+          triviaCooldownUntil: 0,
+          activeMenu: "bay",
+          logs: ["Гараж открыт. Стартовый баланс $850 — удачной смены!"]
+        };
       }
-    ];
 
-    const state = {
-      cash: 250,
-      carsFixed: 0,
-      isNight: false,
-      tools: {},
-      staff: {},
-      currentCar: null,
-      repairProgress: 0,
-      errorActive: false,
-      internActive: false,
-      comboClicks: 0,
-      lastComboTime: 0
-    };
+      let state = defaultState();
+      let currentTrivia = null;
+      let triviaAnswered = false;
+      let toastTimer = null;
 
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+      function showError(message) {
+        const banner = document.getElementById("error-banner");
+        const text = document.getElementById("error-text");
+        if (banner && text) {
+          text.textContent = String(message || "Неизвестная ошибка");
+          banner.classList.remove("hidden");
+        }
       }
-      return copy;
-    }
 
-    function canHelpersWork() {
-      return state.phase !== 'night' && !state.isSleeping;
-    }
-
-    function getTier() {
-      return Math.floor(state.carsFixed / 10) + 1;
-    }
-
-    function formatNum(n) {
-      return Math.round(n).toLocaleString("ru-RU");
-    }
-
-    function getUpgradeCost(baseCost, count) {
-      return Math.round(baseCost * Math.pow(1.42, count));
-    }
-
-    function getClickPower() {
-      let power = 14;
-      for (const t of TOOLS) {
-        power += (state.tools[t.id] || 0) * t.power;
-      }
-      const now = Date.now();
-      const mult = now - state.lastComboTime < 1400 ? Math.min(1.8, 1 + state.comboClicks * 0.05) : 1;
-      return power * mult;
-    }
-
-    function getRepairPerSec() {
-      let rps = 0;
-      for (const s of STAFF) {
-        rps += (state.staff[s.id] || 0) * s.rps;
-      }
-      return rps;
-    }
-
-    function addLog(msg) {
-      const box = document.getElementById("log-box");
-      const line = document.createElement("div");
-      line.textContent = `[${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}] ${msg}`;
-      box.prepend(line);
-      while (box.children.length > 25) box.lastChild.remove();
-    }
-
-    function saveGame() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          cash: state.cash,
-          carsFixed: state.carsFixed,
-          isNight: state.isNight,
-          tools: state.tools,
-          staff: state.staff
-        }));
-      } catch (e) {}
-    }
-
-    function loadGame() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        state.cash = Number(parsed.cash) || 250;
-        state.carsFixed = Number(parsed.carsFixed) || 0;
-        state.isNight = Boolean(parsed.isNight);
-        state.tools = parsed.tools || {};
-        state.staff = parsed.staff || {};
-      } catch (e) {}
-    }
-
-    function pickCar() {
-      const tier = getTier();
-      const pool = CARS.filter(c => c.minTier <= tier);
-      const totalWeight = pool.reduce((acc, c) => acc + c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0), 0);
-      let r = Math.random() * totalWeight;
-      let car = pool[0];
-      for (const c of pool) {
-        r -= c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0);
-        if (r <= 0) { car = c; break; }
-      }
-      const fault = FAULTS[Math.floor(Math.random() * FAULTS.length)];
-      const extraStages = Math.min(3, Math.floor((tier - 1) / 2));
-      const stages = fault.stages + extraStages;
-      const targetWork = (110 + tier * 42) * (stages / 2.2);
-      const payout = Math.round(fault.price * (1 + (tier - 1) * 0.14));
-      return { ...car, fault: fault.name, stages, targetWork, payout };
-    }
-
-    function spawnCar(isFirst = false) {
-      const loading = document.getElementById("loading-overlay");
-      const loadingText = document.getElementById("loading-text");
-      const svg = document.getElementById("car-svg");
-
-      state.currentCar = null;
-      state.repairProgress = 0;
-      state.errorActive = false;
-      state.internActive = false;
-      document.getElementById("intern-modal").classList.add("hidden");
-      document.getElementById("error-modal").classList.add("hidden");
-
-      svg.classList.add("hidden");
-      loading.classList.remove("hidden");
-      loadingText.textContent = isFirst ? "Открываем смену, загоняем первое авто..." : "Следующее авто на подъёмнике...";
-
-      setTimeout(() => {
-        const next = pickCar();
-        state.currentCar = next;
-        document.getElementById("car-class").textContent = next.cls;
-        document.getElementById("car-name").textContent = next.name;
-        document.getElementById("car-fault").textContent = next.fault;
-        document.getElementById("car-payout").textContent = "$" + formatNum(next.payout);
-        document.getElementById("car-body").setAttribute("fill", next.color);
-
-        loading.classList.add("hidden");
-        svg.classList.remove("hidden");
-        svg.classList.remove("car-slide-in");
-        void svg.offsetWidth;
-        svg.classList.add("car-slide-in");
-        updateHud();
-      }, isFirst ? 1750 : 750);
-    }
-
-    function spawnFloat(x, y, text) {
-      const bay = document.getElementById("car-bay");
-      const rect = bay.getBoundingClientRect();
-      const el = document.createElement("div");
-      el.className = "float-pop mono";
-      el.textContent = text;
-      el.style.left = (x - rect.left) + "px";
-      el.style.top = (y - rect.top) + "px";
-      bay.appendChild(el);
-      setTimeout(() => el.remove(), 760);
-    }
-
-    function triggerInternQuestion() {
-      if (state.internActive || state.errorActive || !state.currentCar) return;
-      const internCount = state.staff.intern || 0;
-      if (internCount <= 0) return;
-
-      state.internActive = true;
-      const qData = INTERN_QUESTIONS[Math.floor(Math.random() * INTERN_QUESTIONS.length)];
-      const options = shuffle([
-        { text: qData.correct, ok: true },
-        ...qData.wrong.map(t => ({ text: t, ok: false }))
-      ]);
-
-      document.getElementById("intern-question").textContent = qData.q;
-      const wrap = document.getElementById("intern-answers");
-      wrap.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "shop-btn text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100";
-        btn.textContent = opt.text;
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          state.internActive = false;
-          document.getElementById("intern-modal").classList.add("hidden");
-          if (opt.ok && state.currentCar) {
-            state.repairProgress = Math.min(state.currentCar.targetWork, state.repairProgress + state.currentCar.targetWork * 0.16);
-            addLog("Стажёр понял правильно! +16% к ремонту.");
-            checkCarFinished();
-          } else {
-            addLog("Стажёр накосячил — пришлось перепроверять узел.");
-          }
-          updateHud();
-        });
-        wrap.appendChild(btn);
+      window.addEventListener("error", (ev) => {
+        showError(ev.message || "Ошибка скрипта");
       });
-      document.getElementById("intern-modal").classList.remove("hidden");
-    }
 
-    function applyRepair(amount, x, y) {
-      if (!state.currentCar || state.errorActive || state.internActive) return;
-      state.repairProgress += amount;
-      if (typeof x === "number" && typeof y === "number") {
-        spawnFloat(x, y, "+" + Math.round(amount));
-      }
-      if (!state.errorActive && Math.random() < 0.012) {
-        state.errorActive = true;
-        document.getElementById("error-text").textContent = "Прикипел болт на " + state.currentCar.fault.toLowerCase() + ". Нужен ручной контроль.";
-        document.getElementById("error-modal").classList.remove("hidden");
-        return;
-      }
-      checkCarFinished();
-      updateHud();
-    }
+      window.addEventListener("unhandledrejection", (ev) => {
+        const reason = ev.reason && ev.reason.message ? ev.reason.message : ev.reason;
+        showError(reason || "Необработанный отказ промиса");
+      });
 
-    function checkCarFinished() {
-      const car = state.currentCar;
-      if (!car || state.repairProgress < car.targetWork) return;
-
-      state.cash += car.payout;
-      state.carsFixed += 1;
-      addLog(`Сдан ${car.name} (${car.fault}) — +$${formatNum(car.payout)}`);
-
-      if (state.carsFixed % 10 === 0) {
-        const bonus = getTier() * 1000;
-        state.cash += bonus;
-        addLog(`🏆 Бонус за 10 машин! +$${formatNum(bonus)} в кассу.`);
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (_) {
+          memoryStorage.set(key, value);
+        }
       }
 
-      saveGame();
-      spawnCar(false);
-    }
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+        }
+      }
 
-    function handleCarTap(clientX, clientY) {
-      const now = Date.now();
-      state.comboClicks = now - state.lastComboTime < 1400 ? state.comboClicks + 1 : 1;
-      state.lastComboTime = now;
-      applyRepair(getClickPower(), clientX, clientY);
-    }
+      function isNightPhase() {
+        return state.phase === "night";
+      }
 
-    function renderShop() {
-      const toolsEl = document.getElementById("list-tools");
-      const staffEl = document.getElementById("list-staff");
-      const locked = !state.isNight;
-      document.getElementById("day-lock-banner").classList.toggle("hidden", !locked);
+      function getStaffCount() {
+        return (state.staff.helper || 0) + (state.staff.mechanic || 0) + (state.staff.master || 0);
+      }
 
-      toolsEl.innerHTML = "";
-      for (const t of TOOLS) {
-        const count = state.tools[t.id] || 0;
-        const cost = getUpgradeCost(t.baseCost, count);
-        const canBuy = !locked && state.cash >= cost;
-        const card = document.createElement("div");
-        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
-        card.innerHTML = `
-          <div>
-            <div class="text-sm font-extrabold text-white">${t.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
-            <div class="text-[11px] text-slate-400">${t.desc} (+${t.power}/тап)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
-        `;
-        card.querySelector("button").addEventListener("click", () => {
-          if (locked || state.cash < cost) return;
-          state.cash -= cost;
-          state.tools[t.id] = count + 1;
-          addLog(`Куплено: ${t.name} (×${count + 1})`);
-          saveGame();
-          updateHud();
+      function hasHiredIntern() {
+        return getStaffCount() > 0;
+      }
+
+      function getTapPower() {
+        let power = 12;
+        for (const t of TOOLS_DEF) {
+          power += (state.tools[t.id] || 0) * t.tapBonus;
+        }
+        return power;
+      }
+
+      function getDps() {
+        let dps = 0;
+        for (const s of STAFF_DEF) {
+          dps += (state.staff[s.id] || 0) * s.dps;
+        }
+        return dps;
+      }
+
+      function getItemCost(def, count) {
+        return Math.round(def.baseCost * Math.pow(def.mult, count));
+      }
+
+      function getTriviaCooldownLeftSec() {
+        const leftMs = (Number(state.triviaCooldownUntil) || 0) - Date.now();
+        return leftMs > 0 ? Math.ceil(leftMs / 1000) : 0;
+      }
+
+      function addLog(msg) {
+        const stamp = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        state.logs.unshift(`[${stamp}] ${msg}`);
+        if (state.logs.length > 25) state.logs.length = 25;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+      }
+
+      function sanitizeState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== "object") return base;
+
+        const tools = {
+          wrench: Math.max(0, Math.floor(Number(raw.tools && raw.tools.wrench) || 0)),
+          impact: Math.max(0, Math.floor(Number(raw.tools && raw.tools.impact) || 0)),
+          scanner: Math.max(0, Math.floor(Number(raw.tools && raw.tools.scanner) || 0))
+        };
+        const staff = {
+          helper: Math.max(0, Math.floor(Number(raw.staff && raw.staff.helper) || 0)),
+          mechanic: Math.max(0, Math.floor(Number(raw.staff && raw.staff.mechanic) || 0)),
+          master: Math.max(0, Math.floor(Number(raw.staff && raw.staff.master) || 0))
+        };
+
+        const carIndex = Math.min(CAR_TIERS.length - 1, Math.max(0, Math.floor(Number(raw.carIndex) || 0)));
+        const car = CAR_TIERS[carIndex];
+        const stageIndex = Math.min(car.stages.length - 1, Math.max(0, Math.floor(Number(raw.stageIndex) || 0)));
+        const stageNeed = car.stages[stageIndex].need;
+
+        const validMenus = ["bay", "tools", "staff", "intern", "save"];
+        const activeMenu = validMenus.includes(raw.activeMenu) ? raw.activeMenu : "bay";
+
+        return {
+          cash: Number.isFinite(Number(raw.cash)) ? Math.max(0, Math.floor(Number(raw.cash))) : base.cash,
+          phase: raw.phase === "night" ? "night" : "day",
+          shiftLeft: Number.isFinite(Number(raw.shiftLeft)) ? Math.min(CYCLE_SECONDS, Math.max(1, Math.floor(Number(raw.shiftLeft)))) : CYCLE_SECONDS,
+          carIndex,
+          stageIndex,
+          stageProgress: Number.isFinite(Number(raw.stageProgress)) ? Math.min(stageNeed, Math.max(0, Number(raw.stageProgress))) : 0,
+          carsCompleted: Math.max(0, Math.floor(Number(raw.carsCompleted) || 0)),
+          tools,
+          staff,
+          triviaStreak: Math.max(0, Math.floor(Number(raw.triviaStreak) || 0)),
+          triviaCooldownUntil: Number.isFinite(Number(raw.triviaCooldownUntil)) ? Math.max(0, Number(raw.triviaCooldownUntil)) : 0,
+          activeMenu,
+          logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs.slice(0, 25).map(String) : base.logs
+        };
+      }
+
+      function save() {
+        try {
+          storageSet(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showError("Не удалось сохранить прогресс: " + err.message);
+        }
+      }
+
+      function load() {
+        try {
+          const raw = storageGet(STORAGE_KEY);
+          if (!raw) return;
+          state = sanitizeState(JSON.parse(raw));
+        } catch (err) {
+          state = defaultState();
+          showError("Повреждённый сейв сброшен в памяти: " + err.message);
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function applyRepairProgress(amount, sourceLabel) {
+        if (isNightPhase()) return false;
+        if (amount <= 0) return false;
+
+        let remaining = amount;
+        let completedCars = 0;
+
+        while (remaining > 0) {
+          const car = CAR_TIERS[state.carIndex];
+          const stage = car.stages[state.stageIndex];
+          const needLeft = stage.need - state.stageProgress;
+
+          if (remaining < needLeft) {
+            state.stageProgress += remaining;
+            remaining = 0;
+          } else {
+            remaining -= needLeft;
+            state.stageProgress = 0;
+            if (state.stageIndex + 1 < car.stages.length) {
+              state.stageIndex += 1;
+            } else {
+              completedCars += 1;
+              state.carsCompleted += 1;
+              state.cash += car.reward;
+              addLog(`Сдан ${car.name} (${sourceLabel}): +$${car.reward}`);
+              state.carIndex = (state.carIndex + 1) % CAR_TIERS.length;
+              state.stageIndex = 0;
+            }
+          }
+        }
+
+        if (completedCars > 0) {
+          showToast(`Авто сдано! +$${CAR_TIERS[(state.carIndex + CAR_TIERS.length - 1) % CAR_TIERS.length].reward}`);
+        }
+        return true;
+      }
+
+      function spawnPop(clientX, clientY, text) {
+        const bay = document.getElementById("repair-bay");
+        if (!bay) return;
+        const rect = bay.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "float-pop";
+        el.textContent = text;
+        el.style.left = `${Math.max(24, Math.min(rect.width - 24, clientX - rect.left))}px`;
+        el.style.top = `${Math.max(24, Math.min(rect.height - 24, clientY - rect.top))}px`;
+        bay.appendChild(el);
+        setTimeout(() => el.remove(), 680);
+      }
+
+      function autoWork() {
+        if (isNightPhase()) return;
+        const dps = getDps();
+        if (dps <= 0) return;
+        applyRepairProgress(dps, "авторабота");
+      }
+
+      function setMenu(menuName) {
+        const valid = ["bay", "tools", "staff", "intern", "save"];
+        state.activeMenu = valid.includes(menuName) ? menuName : "bay";
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.menu === state.activeMenu);
         });
-        toolsEl.appendChild(card);
+
+        for (const m of valid) {
+          const sec = document.getElementById(`menu-${m}`);
+          if (sec) sec.classList.toggle("hidden", m !== state.activeMenu);
+        }
+
+        if (state.activeMenu === "tools") renderTools();
+        if (state.activeMenu === "staff") renderStaff();
+        if (state.activeMenu === "intern") {
+          renderInternGate();
+          if (hasHiredIntern() && !currentTrivia && getTriviaCooldownLeftSec() === 0) {
+            pickTrivia();
+          }
+        }
+        if (state.activeMenu === "save") {
+          document.getElementById("save-json").value = JSON.stringify(state, null, 2);
+        }
+        save();
       }
 
-      staffEl.innerHTML = "";
-      for (const s of STAFF) {
-        const count = state.staff[s.id] || 0;
-        const cost = getUpgradeCost(s.baseCost, count);
-        const canBuy = !locked && state.cash >= cost;
-        const card = document.createElement("div");
-        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
-        card.innerHTML = `
-          <div>
-            <div class="text-sm font-extrabold text-white">${s.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
-            <div class="text-[11px] text-slate-400">${s.desc} (+${s.rps}/сек)</div>
-          </div>
-          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
-        `;
-        card.querySelector("button").addEventListener("click", () => {
-          if (locked || state.cash < cost) return;
-          state.cash -= cost;
-          state.staff[s.id] = count + 1;
-          addLog(`Нанят: ${s.name} (×${count + 1})`);
-          saveGame();
-          updateHud();
+      function renderHudAndBay() {
+        const night = isNightPhase();
+        const car = CAR_TIERS[state.carIndex];
+        const stage = car.stages[state.stageIndex];
+        const pct = Math.min(100, Math.round((state.stageProgress / stage.need) * 100));
+
+        document.getElementById("hud-cash").textContent = `$${state.cash}`;
+        document.getElementById("hud-staff").textContent = String(getStaffCount());
+        document.getElementById("hud-phase").textContent = night ? "🌙 Ночь" : "☀️ День";
+        document.getElementById("hud-timer").textContent = `${state.shiftLeft}с`;
+
+        const bay = document.getElementById("repair-bay");
+        bay.classList.toggle("is-night", night);
+        document.getElementById("night-overlay-note").classList.toggle("hidden", !night);
+
+        document.getElementById("car-name").textContent = car.name;
+        document.getElementById("car-stage").textContent = `Этап ${state.stageIndex + 1}/${car.stages.length}: ${stage.label}`;
+        document.getElementById("car-reward").textContent = `$${car.reward}`;
+        document.getElementById("bay-progress-pct").textContent = `${pct}%`;
+        document.getElementById("bay-progress-bar").style.width = `${pct}%`;
+        document.getElementById("bay-status-text").textContent = night
+          ? "Ночь: ремонт остановлен"
+          : "Тапай по авто (мультитач активен)";
+
+        document.getElementById("stat-tap").textContent = `${getTapPower()} ед.`;
+        document.getElementById("stat-dps").textContent = `${getDps()} ед./с`;
+        document.getElementById("stat-cars").textContent = String(state.carsCompleted);
+
+        document.getElementById("tools-night-badge").classList.toggle("hidden", !night);
+        document.getElementById("staff-night-badge").classList.toggle("hidden", !night);
+
+        document.getElementById("log-list").innerHTML = state.logs
+          .slice(0, 8)
+          .map((line) => `<li>${line}</li>`)
+          .join("");
+      }
+
+      function renderTools() {
+        const night = isNightPhase();
+        const wrap = document.getElementById("tools-list");
+        wrap.innerHTML = TOOLS_DEF.map((def) => {
+          const count = state.tools[def.id] || 0;
+          const cost = getItemCost(def, count);
+          const disabled = night || state.cash < cost;
+          return `
+            <div class="panel p-3 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-bold">${def.name}</div>
+                  <span class="text-xs font-extrabold text-amber-300">×${count}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
+              </div>
+              <button class="btn-primary text-xs w-full" data-buy-tool="${def.id}" ${disabled ? "disabled" : ""}>
+                ${night ? "Недоступно ночью" : `Купить за $${cost}`}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderStaff() {
+        const night = isNightPhase();
+        const wrap = document.getElementById("staff-list");
+        wrap.innerHTML = STAFF_DEF.map((def) => {
+          const count = state.staff[def.id] || 0;
+          const cost = getItemCost(def, count);
+          const disabled = night || state.cash < cost;
+          return `
+            <div class="panel p-3 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-bold">${def.name}</div>
+                  <span class="text-xs font-extrabold text-sky-300">×${count}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
+              </div>
+              <button class="btn-primary text-xs w-full" data-buy-staff="${def.id}" ${disabled ? "disabled" : ""}>
+                ${night ? "Недоступно ночью" : `Нанять за $${cost}`}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderInternGate() {
+        const hired = hasHiredIntern();
+        const cdLeft = getTriviaCooldownLeftSec();
+        const lockedEl = document.getElementById("intern-locked");
+        const boxEl = document.getElementById("trivia-box");
+        const btnNew = document.getElementById("btn-new-trivia");
+
+        lockedEl.classList.toggle("hidden", hired);
+        boxEl.classList.toggle("hidden", !hired);
+
+        if (!hired) {
+          currentTrivia = null;
+          triviaAnswered = false;
+          return;
+        }
+
+        btnNew.disabled = cdLeft > 0;
+        btnNew.textContent = cdLeft > 0 ? `Новый вопрос (${cdLeft}с)` : "Новый вопрос";
+
+        if (cdLeft > 0) {
+          document.querySelectorAll("#trivia-options .opt-btn").forEach((el) => {
+            el.disabled = true;
+          });
+          if (!triviaAnswered) {
+            document.getElementById("trivia-feedback").textContent =
+              `Следующий вопрос через ${cdLeft}с. Серия: ${state.triviaStreak}`;
+          }
+        } else if (!currentTrivia) {
+          pickTrivia();
+        }
+      }
+
+      function pickTrivia() {
+        if (!hasHiredIntern()) {
+          renderInternGate();
+          return;
+        }
+        const cdLeft = getTriviaCooldownLeftSec();
+        if (cdLeft > 0) {
+          renderInternGate();
+          showToast(`Вопросы доступны раз в 30с (осталось ${cdLeft}с)`);
+          return;
+        }
+
+        const pool = currentTrivia
+          ? TRIVIA_BANK.filter((item) => item.q !== currentTrivia.q)
+          : TRIVIA_BANK;
+        const item = pool[Math.floor(Math.random() * pool.length)];
+
+        triviaAnswered = false;
+        currentTrivia = { ...item, shuffled: shuffle(item.opts) };
+
+        document.getElementById("trivia-topic").textContent = item.topic;
+        document.getElementById("trivia-q").textContent = item.q;
+        document.getElementById("trivia-feedback").textContent =
+          `Серия: ${state.triviaStreak} • База: ${TRIVIA_BANK.length} вопросов`;
+
+        document.getElementById("trivia-options").innerHTML = currentTrivia.shuffled
+          .map((opt) => `<button class="opt-btn" data-opt="${opt.replace(/"/g, "&quot;")}">${opt}</button>`)
+          .join("");
+
+        renderInternGate();
+      }
+
+      function bindEvents() {
+        document.getElementById("btn-dismiss-error").addEventListener("click", () => {
+          document.getElementById("error-banner").classList.add("hidden");
         });
-        staffEl.appendChild(card);
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setMenu(btn.dataset.menu));
+        });
+
+        document.getElementById("btn-go-staff").addEventListener("click", () => setMenu("staff"));
+
+        // Переключение фазы день/ночь
+        document.getElementById("btn-toggle-phase").addEventListener("click", () => {
+          state.phase = isNightPhase() ? "day" : "night";
+          state.shiftLeft = CYCLE_SECONDS;
+          addLog(isNightPhase() ? "🌙 Наступила ночь. Смена на паузе." : "☀️ Наступил день. Можно работать.");
+          renderHudAndBay();
+          if (state.activeMenu === "tools") renderTools();
+          if (state.activeMenu === "staff") renderStaff();
+          save();
+        });
+
+        // Мультитач ремонт по кузову (строго заблокирован ночью)
+        document.getElementById("repair-bay").addEventListener("pointerdown", (e) => {
+          if (isNightPhase()) {
+            showToast("Ночью ремонт заблокирован");
+            return;
+          }
+          const tap = getTapPower();
+          applyRepairProgress(tap, "тап");
+          spawnPop(e.clientX, e.clientY, `+${tap}`);
+          renderHudAndBay();
+          save();
+        });
+
+        // Покупка инструментов (строго заблокирована ночью)
+        document.getElementById("tools-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-buy-tool]");
+          if (!btn) return;
+          if (isNightPhase()) {
+            showToast("Ночью покупки заблокированы");
+            return;
+          }
+          const def = TOOLS_DEF.find((t) => t.id === btn.dataset.buyTool);
+          if (!def) return;
+          const count = state.tools[def.id] || 0;
+          const cost = getItemCost(def, count);
+          if (state.cash < cost) return;
+
+          state.cash -= cost;
+          state.tools[def.id] = count + 1;
+          addLog(`Куплен ${def.name} (×${count + 1}) за $${cost}`);
+          renderHudAndBay();
+          renderTools();
+          save();
+        });
+
+        // Найм персонала (обновляет счётчик и UI, но ночью автоработу не запускает)
+        document.getElementById("staff-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-buy-staff]");
+          if (!btn) return;
+          if (isNightPhase()) {
+            showToast("Ночью найм заблокирован");
+            return;
+          }
+          const def = STAFF_DEF.find((s) => s.id === btn.dataset.buyStaff);
+          if (!def) return;
+          const count = state.staff[def.id] || 0;
+          const cost = getItemCost(def, count);
+          if (state.cash < cost) return;
+
+          state.cash -= cost;
+          state.staff[def.id] = count + 1;
+          addLog(`Нанят ${def.name} (×${count + 1}) за $${cost}`);
+          renderHudAndBay();
+          renderStaff();
+          save();
+        });
+
+        // Вопросы стажёра
+        document.getElementById("btn-new-trivia").addEventListener("click", pickTrivia);
+
+        document.getElementById("trivia-options").addEventListener("click", (e) => {
+          if (!hasHiredIntern()) {
+            renderInternGate();
+            return;
+          }
+          const cdLeft = getTriviaCooldownLeftSec();
+          if (cdLeft > 0) {
+            renderInternGate();
+            showToast(`Следующий вопрос через ${cdLeft}с`);
+            return;
+          }
+          if (triviaAnswered || !currentTrivia) return;
+          const btn = e.target.closest("[data-opt]");
+          if (!btn) return;
+
+          triviaAnswered = true;
+          state.triviaCooldownUntil = Date.now() + TRIVIA_COOLDOWN_MS;
+          const picked = btn.dataset.opt;
+          const fb = document.getElementById("trivia-feedback");
+
+          document.querySelectorAll("#trivia-options .opt-btn").forEach((el) => {
+            el.disabled = true;
+            if (el.dataset.opt === currentTrivia.ans) el.classList.add("correct");
+          });
+
+          if (picked === currentTrivia.ans) {
+            btn.classList.add("correct");
+            state.triviaStreak += 1;
+            const reward = 150 + state.triviaStreak * 40;
+            state.cash += reward;
+            fb.textContent = `Верно! Премия +$${reward}. ${currentTrivia.tip}`;
+            addLog(`Экзамен сдан: +$${reward}`);
+            renderHudAndBay();
+            if (state.activeMenu === "tools") renderTools();
+            if (state.activeMenu === "staff") renderStaff();
+          } else {
+            btn.classList.add("wrong");
+            state.triviaStreak = 0;
+            fb.textContent = `Мимо. Правильно: ${currentTrivia.ans}. ${currentTrivia.tip}`;
+          }
+
+          save();
+          renderInternGate();
+        });
+
+        // Сохранение / экспорт / импорт / сброс
+        document.getElementById("btn-export-save").addEventListener("click", () => {
+          const area = document.getElementById("save-json");
+          area.value = JSON.stringify(state, null, 2);
+          area.focus();
+          area.select();
+          try {
+            document.execCommand("copy");
+            showToast("JSON-сейв скопирован");
+          } catch (_) {
+            showToast("JSON готов в поле ниже");
+          }
+        });
+
+        document.getElementById("btn-import-save").addEventListener("click", () => {
+          const rawText = document.getElementById("save-json").value.trim();
+          if (!rawText) {
+            showToast("Вставьте JSON для импорта");
+            return;
+          }
+          try {
+            const parsed = JSON.parse(rawText);
+            state = sanitizeState(parsed);
+            currentTrivia = null;
+            triviaAnswered = false;
+            save();
+            setMenu(state.activeMenu);
+            renderHudAndBay();
+            showToast("Сохранение импортировано");
+          } catch (err) {
+            showError("Ошибка импорта JSON: " + err.message);
+          }
+        });
+
+        document.getElementById("btn-reset-save").addEventListener("click", () => {
+          state = defaultState();
+          currentTrivia = null;
+          triviaAnswered = false;
+          save();
+          setMenu("bay");
+          renderHudAndBay();
+          showToast("Прогресс сброшен");
+        });
       }
-    }
 
-    function updateHud() {
-      const tier = getTier();
-      const inTier = state.carsFixed % 10;
-      document.getElementById("stat-cash").textContent = "$" + formatNum(state.cash);
-      document.getElementById("stat-cars").textContent = state.carsFixed;
-      document.getElementById("stat-tier").textContent = "Ур. " + tier;
-      document.getElementById("shift-btn")?.remove();
-      const shiftBtn = document.getElementById("btn-shift");
-      shiftBtn.textContent = state.isNight ? "🌙 НОЧЬ" : "☀️ ДЕНЬ";
-      document.getElementById("tier-progress-text").textContent = `До следующей смены: ${inTier} / 10 авто`;
-      document.getElementById("tier-bar").style.width = (inTier * 10) + "%";
-      document.getElementById("dps-text").textContent = "+" + getRepairPerSec().toFixed(1) + " рем/сек";
+      function tick() {
+        state.shiftLeft -= 1;
+        if (state.shiftLeft <= 0) {
+          state.phase = isNightPhase() ? "day" : "night";
+          state.shiftLeft = CYCLE_SECONDS;
+          addLog(isNightPhase() ? "🌙 Автосмена: ночь." : "☀️ Автосмена: день.");
+        }
 
-      if (state.currentCar) {
-        const pct = Math.min(100, (state.repairProgress / state.currentCar.targetWork) * 100);
-        const stage = Math.min(state.currentCar.stages, Math.floor((pct / 100) * state.currentCar.stages) + 1);
-        document.getElementById("repair-bar").style.width = pct.toFixed(1) + "%";
-        document.getElementById("repair-pct").textContent = Math.round(pct) + "%";
-        document.getElementById("car-stage").textContent = `Этап ${stage}/${state.currentCar.stages}`;
+        if (state.activeMenu === "intern") {
+          renderInternGate();
+        }
+
+        if (isNightPhase()) {
+          renderHudAndBay();
+          save();
+          return;
+        }
+
+        autoWork();
+        renderHudAndBay();
+        save();
       }
-      renderShop();
-    }
 
-    // Вкладки
-    const tabTools = document.getElementById("tab-tools");
-    const tabStaff = document.getElementById("tab-staff");
-    const tabSave = document.getElementById("tab-save");
-    function setActiveTab(active) {
-      const on = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow";
-      const off = "py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
-      tabTools.className = active === "tools" ? on : off;
-      tabStaff.className = active === "staff" ? on : off;
-      tabSave.className = active === "save" ? on : off;
-      document.getElementById("list-tools").classList.toggle("hidden", active !== "tools");
-      document.getElementById("list-staff").classList.toggle("hidden", active !== "staff");
-      document.getElementById("list-save").classList.toggle("hidden", active !== "save");
-    }
-    tabTools.addEventListener("click", () => setActiveTab("tools"));
-    tabStaff.addEventListener("click", () => setActiveTab("staff"));
-    tabSave.addEventListener("click", () => setActiveTab("save"));
-
-    // Мультитач
-    const carBay = document.getElementById("car-bay");
-    const activePointers = new Set();
-    let lastTouchTime = 0;
-
-    carBay.addEventListener("pointerdown", (e) => {
-      if (state.errorActive || state.internActive || !state.currentCar) return;
-      if (e.target.closest("button")) return;
-      if (e.pointerType === "touch") {
-        e.preventDefault();
-        lastTouchTime = Date.now();
-      }
-      if (activePointers.has(e.pointerId)) return;
-      activePointers.add(e.pointerId);
-      handleCarTap(e.clientX, e.clientY);
-    });
-    const releasePointer = (e) => activePointers.delete(e.pointerId);
-    carBay.addEventListener("pointerup", releasePointer);
-    carBay.addEventListener("pointercancel", releasePointer);
-    carBay.addEventListener("click", (e) => {
-      if (Date.now() - lastTouchTime < 450) return;
-      if (e.target.closest("button")) return;
-      handleCarTap(e.clientX, e.clientY);
-    });
-
-    document.getElementById("btn-fix-error").addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.errorActive = false;
-      document.getElementById("error-modal").classList.add("hidden");
-      addLog("Сбой устранён, продолжаем ремонт.");
-    });
-
-    document.getElementById("btn-shift").addEventListener("click", () => {
-      state.isNight = !state.isNight;
-      addLog(state.isNight ? "🌙 Наступила ночь — магазин открыт." : "☀️ Наступил день — за работу.");
-      saveGame();
-      updateHud();
-    });
-
-    function exportStandaloneHtml() {
-      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "garage_tycoon.html";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      document.getElementById("save-feedback").textContent = "Файл garage_tycoon.html скачан.";
-    }
-    document.getElementById("btn-download").addEventListener("click", exportStandaloneHtml);
-    document.getElementById("btn-export-tab").addEventListener("click", exportStandaloneHtml);
-
-    document.getElementById("btn-copy-status").addEventListener("click", () => {
-      const summary = `Гаражный Тайкун: Кликер | Касса: $${formatNum(state.cash)} | Сдано: ${state.carsFixed} | Смена: Ур. ${getTier()}`;
-      const ta = document.createElement("textarea");
-      ta.value = summary;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      ta.remove();
-      document.getElementById("save-feedback").textContent = "Сводка скопирована.";
-    });
-
-    document.getElementById("btn-reset-save").addEventListener("click", () => {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      state.cash = 250;
-      state.carsFixed = 0;
-      state.isNight = false;
-      state.tools = {};
-      state.staff = {};
-      addLog("Сохранение сброшено.");
-      updateHud();
-      spawnCar(true);
-    });
-
-    // Авторемонт и вопросы стажёра
-    setInterval(() => {
-      const rps = getRepairPerSec();
-      if (rps > 0 && state.currentCar && !state.errorActive && !state.internActive) {
-        applyRepair(rps * 0.25);
-      }
-      if ((state.staff.intern || 0) > 0 && Math.random() < 0.022) {
-        triggerInternQuestion();
-      }
-    }, 250);
-
-    // Помощники могут работать только ночью и не во сне
-    function canHelpersWork() {
-      return state.phase !== 'night' && !state.isSleeping;
-    }
-
-    // Старт
-    loadGame();
-    addLog("Гараж открыт. Днём крутим гайки, ночью качаем инструменты.");
-    updateHud();
-    spawnCar(true);
+      // Инициализация
+      load();
+      bindEvents();
+      setMenu(state.activeMenu);
+      renderHudAndBay();
+      setInterval(tick, 1000);
+    })();
   </script>
-
-</body></html>
+</body>
+</html>
