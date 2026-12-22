@@ -776,6 +776,11 @@
       }
     }, 250);
 
+    // Помощники могут работать только ночью и не во сне
+    function canHelpersWork() {
+      return state.phase !== 'night' && !state.isSleeping;
+    }
+
     // Старт
     loadGame();
     addLog("Гараж открыт. Днём крутим гайки, ночью качаем инструменты.");
