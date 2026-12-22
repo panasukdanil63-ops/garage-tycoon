@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -82,14 +83,7 @@
       transition: transform 0.08s ease, border-color 0.2s ease;
     }
 
-    .repair-bay.is-night {
-      border-color: rgba(56, 189, 248, 0.45);
-      background:
-        radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.14), transparent 60%),
-        linear-gradient(180deg, #0d1626 0%, #080d16 100%);
-    }
-
-    .repair-bay:active:not(.is-night) {
+    .repair-bay:active {
       transform: scale(0.992);
     }
 
@@ -210,7 +204,7 @@
     <header class="panel p-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Гаражный Тайкун</h1>
-        <p class="text-[11px] text-slate-400">Выживание автомеханика • мультитач и смены</p>
+        <p class="text-[11px] text-slate-400">Выживание автомеханика • аренда $1500 / 30д</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -220,14 +214,17 @@
         <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-sky-300">
           Персонал: <span id="hud-staff">0</span>
         </div>
-        <button id="btn-toggle-phase" class="panel-2 px-2.5 py-1.5 text-xs font-extrabold cursor-pointer">
-          <span id="hud-phase">☀️ День</span>
-          <span id="hud-timer" class="text-slate-400 ml-1">60с</span>
-        </button>
+        <div class="panel-2 px-2.5 py-1.5 text-xs font-bold text-slate-200">
+          День: <span id="hud-day">1</span>
+          <span id="hud-day-timer" class="text-slate-400 ml-1">30с</span>
+        </div>
+        <div id="hud-rent-box" class="panel-2 px-2.5 py-1.5 text-xs font-bold text-amber-200">
+          Аренда $1500: <span id="hud-rent-status">через 30д</span>
+        </div>
       </div>
     </header>
 
-    <!-- Навигация по меню (всегда доступна днём и ночью) -->
+    <!-- Навигация по меню (всегда доступна) -->
     <nav class="grid grid-cols-5 gap-1.5" aria-label="Меню игры">
       <button class="nav-btn active" data-menu="bay">Бокс</button>
       <button class="nav-btn" data-menu="tools">Инструменты</button>
@@ -267,23 +264,31 @@
           </svg>
         </div>
 
-        <!-- Прогресс ремонта -->
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-xs font-bold">
-            <span id="bay-status-text">Тапай по авто (поддерживается мультитач)</span>
-            <span id="bay-progress-pct">0%</span>
+        <!-- Прогресс ремонта и прогресс дня -->
+        <div class="space-y-2">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="bay-status-text">Тапай по авто (мультитач активен)</span>
+              <span id="bay-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-900/90 border border-slate-700 rounded-full overflow-hidden">
+              <div id="bay-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="w-full h-3.5 bg-slate-900/90 border border-slate-700 rounded-full overflow-hidden">
-            <div id="bay-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
-          </div>
-        </div>
 
-        <div id="night-overlay-note" class="hidden mt-3 panel-2 p-2.5 text-xs text-sky-200 text-center font-semibold">
-          🌙 Ночная смена: ремонт, авторабота и покупка рабочих действий заблокированы. Меню и сохранения доступны.
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>Прогресс текущего дня (30с)</span>
+              <span id="day-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-900/90 rounded-full overflow-hidden">
+              <div id="day-progress-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div class="panel p-2.5">
           <div class="text-[11px] text-slate-400">Сила тапа</div>
           <div id="stat-tap" class="text-sm font-extrabold text-amber-300">12 ед.</div>
@@ -292,9 +297,13 @@
           <div class="text-[11px] text-slate-400">Авторабота/сек</div>
           <div id="stat-dps" class="text-sm font-extrabold text-sky-300">0 ед./с</div>
         </div>
-        <div class="panel p-2.5 col-span-2 sm:col-span-1">
+        <div class="panel p-2.5">
           <div class="text-[11px] text-slate-400">Сдано авто</div>
           <div id="stat-cars" class="text-sm font-extrabold text-emerald-300">0</div>
+        </div>
+        <div class="panel p-2.5">
+          <div class="text-[11px] text-slate-400">Долг по аренде</div>
+          <div id="stat-debt" class="text-sm font-extrabold text-rose-300">$0</div>
         </div>
       </div>
 
@@ -309,9 +318,8 @@
       <div class="panel p-3 flex items-center justify-between">
         <div>
           <div class="text-sm font-extrabold">Инструменты</div>
-          <div class="text-xs text-slate-400">Усиливают ручной ремонт (ночью покупки заблокированы)</div>
+          <div class="text-xs text-slate-400">Усиливают ручной ремонт (покупка доступна в любой момент)</div>
         </div>
-        <span id="tools-night-badge" class="hidden text-xs font-bold text-sky-300">🌙 Ночь</span>
       </div>
       <div id="tools-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
     </section>
@@ -321,9 +329,8 @@
       <div class="panel p-3 flex items-center justify-between">
         <div>
           <div class="text-sm font-extrabold">Персонал и помощники</div>
-          <div class="text-xs text-slate-400">Днём работают автоматически. Найм открывает экзамен стажёра.</div>
+          <div class="text-xs text-slate-400">Работают без остановок. При долге по аренде авторабота снижается на 25%.</div>
         </div>
-        <span id="staff-night-badge" class="hidden text-xs font-bold text-sky-300">🌙 Ночь</span>
       </div>
       <div id="staff-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
     </section>
@@ -331,7 +338,7 @@
     <!-- МЕНЮ 4: СТАЖЁР -->
     <section id="menu-intern" class="hidden space-y-3">
       <div id="intern-locked" class="panel p-5 text-center space-y-2">
-        <div class="text-base font-extrabold">🔒 Экзамен стажёра закрыт</div>
+        <div class="text-base font-extrabold">Экзамен стажёра закрыт</div>
         <p class="text-xs sm:text-sm text-slate-400">
           Сначала наймите хотя бы одного сотрудника во вкладке <b>Персонал</b>, чтобы открыть вопросы и премии.
         </p>
@@ -372,11 +379,12 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "garage_tycoon_v5_save";
-      const CYCLE_SECONDS = 60;
+      const STORAGE_KEY = "garage_tycoon_v6_save";
+      const DAY_SECONDS = 30;
+      const RENT_PERIOD_DAYS = 30;
+      const RENT_AMOUNT = 1500;
       const TRIVIA_COOLDOWN_MS = 30000;
 
-      // Память-фолбэк, если localStorage недоступен
       const memoryStorage = new Map();
 
       const CAR_TIERS = [
@@ -430,7 +438,6 @@
         { id: "master", name: "Мастер-приёмщик", desc: "+75 автоработы/с", baseCost: 1950, mult: 1.66, dps: 75 }
       ];
 
-      // 28 лёгких практических вопросов по 6 категориям
       const TRIVIA_BANK = [
         { topic: "Масла и жидкости", q: "Зачем в двигателе нужно моторное масло?", opts: ["Снижать трение и охлаждать детали", "Заряжать аккумулятор", "Очищать стекло фары", "Поднимать давление в шинах"], ans: "Снижать трение и охлаждать детали", tip: "Масло создаёт плёнку между трущимися деталями и отводит тепло." },
         { topic: "Масла и жидкости", q: "Что обычно заливают в бачок омывателя зимой?", opts: ["Незамерзающую жидкость", "Тормозную жидкость", "Трансмиссионное масло", "Электролит"], ans: "Незамерзающую жидкость", tip: "Вода на морозе замерзает и может порвать бачок или трубки." },
@@ -465,8 +472,11 @@
       function defaultState() {
         return {
           cash: 850,
-          phase: "day", // "day" | "night"
-          shiftLeft: CYCLE_SECONDS,
+          day: 1,
+          dayTimer: DAY_SECONDS,
+          rentAmount: RENT_AMOUNT,
+          rentDebt: 0,
+          penaltyDaysLeft: 0,
           carIndex: 0,
           stageIndex: 0,
           stageProgress: 0,
@@ -476,7 +486,7 @@
           triviaStreak: 0,
           triviaCooldownUntil: 0,
           activeMenu: "bay",
-          logs: ["Гараж открыт. Стартовый баланс $850 — удачной смены!"]
+          logs: ["Гараж открыт. Баланс $850 — аренда $1500 каждые 30 дней."]
         };
       }
 
@@ -519,8 +529,11 @@
         }
       }
 
-      function isNightPhase() {
-        return state.phase === "night";
+      function safeInt(val, fallback, minVal) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        const i = Math.floor(n);
+        return typeof minVal === "number" ? Math.max(minVal, i) : i;
       }
 
       function getStaffCount() {
@@ -529,6 +542,11 @@
 
       function hasHiredIntern() {
         return getStaffCount() > 0;
+      }
+
+      function getRentDaysLeft() {
+        const mod = (state.day - 1) % RENT_PERIOD_DAYS;
+        return RENT_PERIOD_DAYS - mod;
       }
 
       function getTapPower() {
@@ -544,6 +562,9 @@
         for (const s of STAFF_DEF) {
           dps += (state.staff[s.id] || 0) * s.dps;
         }
+        if (dps > 0 && (state.rentDebt > 0 || state.penaltyDaysLeft > 0)) {
+          dps = Math.max(1, Math.floor(dps * 0.75));
+        }
         return dps;
       }
 
@@ -552,7 +573,9 @@
       }
 
       function getTriviaCooldownLeftSec() {
-        const leftMs = (Number(state.triviaCooldownUntil) || 0) - Date.now();
+        const until = Number(state.triviaCooldownUntil);
+        if (!Number.isFinite(until) || until <= 0) return 0;
+        const leftMs = until - Date.now();
         return leftMs > 0 ? Math.ceil(leftMs / 1000) : 0;
       }
 
@@ -568,7 +591,7 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
       }
 
       function sanitizeState(raw) {
@@ -576,36 +599,46 @@
         if (!raw || typeof raw !== "object") return base;
 
         const tools = {
-          wrench: Math.max(0, Math.floor(Number(raw.tools && raw.tools.wrench) || 0)),
-          impact: Math.max(0, Math.floor(Number(raw.tools && raw.tools.impact) || 0)),
-          scanner: Math.max(0, Math.floor(Number(raw.tools && raw.tools.scanner) || 0))
+          wrench: safeInt(raw.tools && raw.tools.wrench, 0, 0),
+          impact: safeInt(raw.tools && raw.tools.impact, 0, 0),
+          scanner: safeInt(raw.tools && raw.tools.scanner, 0, 0)
         };
         const staff = {
-          helper: Math.max(0, Math.floor(Number(raw.staff && raw.staff.helper) || 0)),
-          mechanic: Math.max(0, Math.floor(Number(raw.staff && raw.staff.mechanic) || 0)),
-          master: Math.max(0, Math.floor(Number(raw.staff && raw.staff.master) || 0))
+          helper: safeInt(raw.staff && raw.staff.helper, 0, 0),
+          mechanic: safeInt(raw.staff && raw.staff.mechanic, 0, 0),
+          master: safeInt(raw.staff && raw.staff.master, 0, 0)
         };
 
-        const carIndex = Math.min(CAR_TIERS.length - 1, Math.max(0, Math.floor(Number(raw.carIndex) || 0)));
+        const carIndex = Math.min(CAR_TIERS.length - 1, safeInt(raw.carIndex, 0, 0));
         const car = CAR_TIERS[carIndex];
-        const stageIndex = Math.min(car.stages.length - 1, Math.max(0, Math.floor(Number(raw.stageIndex) || 0)));
+        const stageIndex = Math.min(car.stages.length - 1, safeInt(raw.stageIndex, 0, 0));
         const stageNeed = car.stages[stageIndex].need;
+        const rawProg = Number(raw.stageProgress);
+        const stageProgress = Number.isFinite(rawProg) ? Math.min(stageNeed, Math.max(0, rawProg)) : 0;
 
         const validMenus = ["bay", "tools", "staff", "intern", "save"];
         const activeMenu = validMenus.includes(raw.activeMenu) ? raw.activeMenu : "bay";
 
+        const rawCooldown = Number(raw.triviaCooldownUntil);
+        const triviaCooldownUntil = Number.isFinite(rawCooldown) && rawCooldown > 0
+          ? Math.min(Date.now() + TRIVIA_COOLDOWN_MS, Math.floor(rawCooldown))
+          : 0;
+
         return {
-          cash: Number.isFinite(Number(raw.cash)) ? Math.max(0, Math.floor(Number(raw.cash))) : base.cash,
-          phase: raw.phase === "night" ? "night" : "day",
-          shiftLeft: Number.isFinite(Number(raw.shiftLeft)) ? Math.min(CYCLE_SECONDS, Math.max(1, Math.floor(Number(raw.shiftLeft)))) : CYCLE_SECONDS,
+          cash: safeInt(raw.cash, base.cash, 0),
+          day: safeInt(raw.day, 1, 1),
+          dayTimer: Math.min(DAY_SECONDS, safeInt(raw.dayTimer, DAY_SECONDS, 1)),
+          rentAmount: safeInt(raw.rentAmount, RENT_AMOUNT, 1),
+          rentDebt: safeInt(raw.rentDebt, 0, 0),
+          penaltyDaysLeft: safeInt(raw.penaltyDaysLeft, 0, 0),
           carIndex,
           stageIndex,
-          stageProgress: Number.isFinite(Number(raw.stageProgress)) ? Math.min(stageNeed, Math.max(0, Number(raw.stageProgress))) : 0,
-          carsCompleted: Math.max(0, Math.floor(Number(raw.carsCompleted) || 0)),
+          stageProgress,
+          carsCompleted: safeInt(raw.carsCompleted, 0, 0),
           tools,
           staff,
-          triviaStreak: Math.max(0, Math.floor(Number(raw.triviaStreak) || 0)),
-          triviaCooldownUntil: Number.isFinite(Number(raw.triviaCooldownUntil)) ? Math.max(0, Number(raw.triviaCooldownUntil)) : 0,
+          triviaStreak: safeInt(raw.triviaStreak, 0, 0),
+          triviaCooldownUntil,
           activeMenu,
           logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs.slice(0, 25).map(String) : base.logs
         };
@@ -640,11 +673,10 @@
       }
 
       function applyRepairProgress(amount, sourceLabel) {
-        if (isNightPhase()) return false;
         if (amount <= 0) return false;
 
         let remaining = amount;
-        let completedCars = 0;
+        let lastReward = 0;
 
         while (remaining > 0) {
           const car = CAR_TIERS[state.carIndex];
@@ -660,7 +692,7 @@
             if (state.stageIndex + 1 < car.stages.length) {
               state.stageIndex += 1;
             } else {
-              completedCars += 1;
+              lastReward = car.reward;
               state.carsCompleted += 1;
               state.cash += car.reward;
               addLog(`Сдан ${car.name} (${sourceLabel}): +$${car.reward}`);
@@ -670,8 +702,8 @@
           }
         }
 
-        if (completedCars > 0) {
-          showToast(`Авто сдано! +$${CAR_TIERS[(state.carIndex + CAR_TIERS.length - 1) % CAR_TIERS.length].reward}`);
+        if (lastReward > 0) {
+          showToast(`Авто сдано! +$${lastReward}`);
         }
         return true;
       }
@@ -690,10 +722,27 @@
       }
 
       function autoWork() {
-        if (isNightPhase()) return;
         const dps = getDps();
         if (dps <= 0) return;
         applyRepairProgress(dps, "авторабота");
+      }
+
+      function processRentBilling() {
+        const totalDue = state.rentAmount + state.rentDebt;
+        if (state.cash >= totalDue) {
+          state.cash -= totalDue;
+          state.rentDebt = 0;
+          state.penaltyDaysLeft = 0;
+          addLog(`Аренда оплачена: -$${totalDue}`);
+          showToast(`Аренда оплачена (-$${totalDue})`);
+        } else {
+          const paid = state.cash;
+          state.cash = 0;
+          state.rentDebt = totalDue - paid;
+          state.penaltyDaysLeft = 5;
+          addLog(`Не хватило на аренду! Долг: $${state.rentDebt} (штраф -25% автоработы)`);
+          showToast(`Долг по аренде: $${state.rentDebt}`);
+        }
       }
 
       function setMenu(menuName) {
@@ -724,35 +773,39 @@
       }
 
       function renderHudAndBay() {
-        const night = isNightPhase();
         const car = CAR_TIERS[state.carIndex];
         const stage = car.stages[state.stageIndex];
         const pct = Math.min(100, Math.round((state.stageProgress / stage.need) * 100));
+        const dayPct = Math.min(100, Math.max(0, Math.round(((DAY_SECONDS - state.dayTimer) / DAY_SECONDS) * 100)));
+        const rentDaysLeft = getRentDaysLeft();
+        const isDebt = state.rentDebt > 0;
+        const isWarning = rentDaysLeft <= 3;
 
         document.getElementById("hud-cash").textContent = `$${state.cash}`;
         document.getElementById("hud-staff").textContent = String(getStaffCount());
-        document.getElementById("hud-phase").textContent = night ? "🌙 Ночь" : "☀️ День";
-        document.getElementById("hud-timer").textContent = `${state.shiftLeft}с`;
+        document.getElementById("hud-day").textContent = String(state.day);
+        document.getElementById("hud-day-timer").textContent = `${state.dayTimer}с`;
 
-        const bay = document.getElementById("repair-bay");
-        bay.classList.toggle("is-night", night);
-        document.getElementById("night-overlay-note").classList.toggle("hidden", !night);
+        const rentBox = document.getElementById("hud-rent-box");
+        rentBox.classList.toggle("border-rose-500", isDebt || isWarning);
+        rentBox.classList.toggle("bg-rose-950/70", isDebt || isWarning);
+        rentBox.classList.toggle("text-rose-200", isDebt || isWarning);
+        document.getElementById("hud-rent-status").textContent = isDebt
+          ? `ДОЛГ $${state.rentDebt}`
+          : `через ${rentDaysLeft}д`;
 
         document.getElementById("car-name").textContent = car.name;
         document.getElementById("car-stage").textContent = `Этап ${state.stageIndex + 1}/${car.stages.length}: ${stage.label}`;
         document.getElementById("car-reward").textContent = `$${car.reward}`;
         document.getElementById("bay-progress-pct").textContent = `${pct}%`;
         document.getElementById("bay-progress-bar").style.width = `${pct}%`;
-        document.getElementById("bay-status-text").textContent = night
-          ? "Ночь: ремонт остановлен"
-          : "Тапай по авто (мультитач активен)";
+        document.getElementById("day-progress-pct").textContent = `${dayPct}%`;
+        document.getElementById("day-progress-bar").style.width = `${dayPct}%`;
 
         document.getElementById("stat-tap").textContent = `${getTapPower()} ед.`;
         document.getElementById("stat-dps").textContent = `${getDps()} ед./с`;
         document.getElementById("stat-cars").textContent = String(state.carsCompleted);
-
-        document.getElementById("tools-night-badge").classList.toggle("hidden", !night);
-        document.getElementById("staff-night-badge").classList.toggle("hidden", !night);
+        document.getElementById("stat-debt").textContent = `$${state.rentDebt}`;
 
         document.getElementById("log-list").innerHTML = state.logs
           .slice(0, 8)
@@ -761,12 +814,11 @@
       }
 
       function renderTools() {
-        const night = isNightPhase();
         const wrap = document.getElementById("tools-list");
         wrap.innerHTML = TOOLS_DEF.map((def) => {
           const count = state.tools[def.id] || 0;
           const cost = getItemCost(def, count);
-          const disabled = night || state.cash < cost;
+          const disabled = state.cash < cost;
           return `
             <div class="panel p-3 flex flex-col justify-between gap-2.5">
               <div>
@@ -777,7 +829,7 @@
                 <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
               </div>
               <button class="btn-primary text-xs w-full" data-buy-tool="${def.id}" ${disabled ? "disabled" : ""}>
-                ${night ? "Недоступно ночью" : `Купить за $${cost}`}
+                Купить за $${cost}
               </button>
             </div>
           `;
@@ -785,12 +837,11 @@
       }
 
       function renderStaff() {
-        const night = isNightPhase();
         const wrap = document.getElementById("staff-list");
         wrap.innerHTML = STAFF_DEF.map((def) => {
           const count = state.staff[def.id] || 0;
           const cost = getItemCost(def, count);
-          const disabled = night || state.cash < cost;
+          const disabled = state.cash < cost;
           return `
             <div class="panel p-3 flex flex-col justify-between gap-2.5">
               <div>
@@ -801,7 +852,7 @@
                 <div class="text-xs text-slate-400 mt-1">${def.desc}</div>
               </div>
               <button class="btn-primary text-xs w-full" data-buy-staff="${def.id}" ${disabled ? "disabled" : ""}>
-                ${night ? "Недоступно ночью" : `Нанять за $${cost}`}
+                Нанять за $${cost}
               </button>
             </div>
           `;
@@ -883,23 +934,8 @@
 
         document.getElementById("btn-go-staff").addEventListener("click", () => setMenu("staff"));
 
-        // Переключение фазы день/ночь
-        document.getElementById("btn-toggle-phase").addEventListener("click", () => {
-          state.phase = isNightPhase() ? "day" : "night";
-          state.shiftLeft = CYCLE_SECONDS;
-          addLog(isNightPhase() ? "🌙 Наступила ночь. Смена на паузе." : "☀️ Наступил день. Можно работать.");
-          renderHudAndBay();
-          if (state.activeMenu === "tools") renderTools();
-          if (state.activeMenu === "staff") renderStaff();
-          save();
-        });
-
-        // Мультитач ремонт по кузову (строго заблокирован ночью)
+        // Мультитач ремонт по кузову (без ночных ограничений)
         document.getElementById("repair-bay").addEventListener("pointerdown", (e) => {
-          if (isNightPhase()) {
-            showToast("Ночью ремонт заблокирован");
-            return;
-          }
           const tap = getTapPower();
           applyRepairProgress(tap, "тап");
           spawnPop(e.clientX, e.clientY, `+${tap}`);
@@ -907,14 +943,10 @@
           save();
         });
 
-        // Покупка инструментов (строго заблокирована ночью)
+        // Покупка инструментов (в любое время)
         document.getElementById("tools-list").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-buy-tool]");
           if (!btn) return;
-          if (isNightPhase()) {
-            showToast("Ночью покупки заблокированы");
-            return;
-          }
           const def = TOOLS_DEF.find((t) => t.id === btn.dataset.buyTool);
           if (!def) return;
           const count = state.tools[def.id] || 0;
@@ -929,14 +961,10 @@
           save();
         });
 
-        // Найм персонала (обновляет счётчик и UI, но ночью автоработу не запускает)
+        // Найм персонала (в любое время)
         document.getElementById("staff-list").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-buy-staff]");
           if (!btn) return;
-          if (isNightPhase()) {
-            showToast("Ночью найм заблокирован");
-            return;
-          }
           const def = STAFF_DEF.find((s) => s.id === btn.dataset.buyStaff);
           if (!def) return;
           const count = state.staff[def.id] || 0;
@@ -1045,21 +1073,18 @@
       }
 
       function tick() {
-        state.shiftLeft -= 1;
-        if (state.shiftLeft <= 0) {
-          state.phase = isNightPhase() ? "day" : "night";
-          state.shiftLeft = CYCLE_SECONDS;
-          addLog(isNightPhase() ? "🌙 Автосмена: ночь." : "☀️ Автосмена: день.");
+        state.dayTimer -= 1;
+        if (state.dayTimer <= 0) {
+          state.dayTimer = DAY_SECONDS;
+          if (state.penaltyDaysLeft > 0) state.penaltyDaysLeft -= 1;
+          if (state.day % RENT_PERIOD_DAYS === 0) {
+            processRentBilling();
+          }
+          state.day += 1;
         }
 
         if (state.activeMenu === "intern") {
           renderInternGate();
-        }
-
-        if (isNightPhase()) {
-          renderHudAndBay();
-          save();
-          return;
         }
 
         autoWork();
@@ -1067,7 +1092,6 @@
         save();
       }
 
-      // Инициализация
       load();
       bindEvents();
       setMenu(state.activeMenu);
