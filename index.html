@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Гараж Кликер">
+  <title>Гаражный Тайкун: Кликер</title>
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23f59e0b'/%3E%3Cpath d='M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z' stroke='%23111827' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%A2%D0%B0%D0%B9%D0%BA%D1%83%D0%BD%3A%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22short_name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1318%22%2C%22theme_color%22%3A%22%23f59e0b%22%7D">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f1318 55%, #07090c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .car-bay {
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .car-bay:active .car-svg { transform: scale(0.965); }
+    .car-svg { transition: transform 90ms ease-out; }
+    .float-pop {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fbbf24;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      animation: popUp 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 30;
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
+    }
+    .amber-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090d16;
+      box-shadow: 0 8px 24px -6px rgba(245, 158, 11, 0.45);
+    }
+    .amber-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .amber-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .shop-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .shop-btn:hover:not(:disabled) { border-color: #f59e0b; }
+    .shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .car-slide-in { animation: slideIn 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(65px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.inset-3{inset:0.75rem}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-3\.5{height:0.875rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[690px\]{max-height:690px}.min-h-\[1rem\]{min-height:1rem}.min-h-\[250px\]{min-height:250px}.w-11{width:2.75rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[400px\]{max-width:400px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-\[14px\]{border-radius:14px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/70{border-color:rgb(244 63 94 / 0.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-t-amber-400{--tw-border-opacity:1;border-top-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-rose-950\/95{background-color:rgb(76 5 25 / 0.95)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900\/60{--tw-gradient-from:rgb(15 23 42 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-100\/90{color:rgb(255 228 230 / 0.9)}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.drop-shadow-\[0_14px_24px_rgba\(0\2c 0\2c 0\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 14px 24px rgba(0,0,0,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-200{transition-duration:200ms}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:min-h-\[290px\]{min-height:290px}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.inset-3{inset:0.75rem}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-3\.5{height:0.875rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[690px\]{max-height:690px}.min-h-\[1rem\]{min-height:1rem}.min-h-\[250px\]{min-height:250px}.w-11{width:2.75rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[400px\]{max-width:400px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-\[14px\]{border-radius:14px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/70{border-color:rgb(244 63 94 / 0.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-t-amber-400{--tw-border-opacity:1;border-top-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-rose-950\/95{background-color:rgb(76 5 25 / 0.95)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900\/60{--tw-gradient-from:rgb(15 23 42 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-100\/90{color:rgb(255 228 230 / 0.9)}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.drop-shadow-\[0_14px_24px_rgba\(0\2c 0\2c 0\2c 0\.65\)\]{--tw-drop-shadow:drop-shadow(0 14px 24px rgba(0,0,0,0.65));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-200{transition-duration:200ms}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:min-h-\[290px\]{min-height:290px}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="p-2 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-3">
+    <!-- Верхняя панель -->
+    <header class="panel rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shadow-amber-500/20">
+          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
+              <circle cx="32" cy="32" r="20" fill="#f59e0b"></circle>
+              <path d="M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z" stroke="#111827" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-400 leading-none">
+            ГАРАЖНЫЙ ТАЙКУН: КЛИКЕР
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
+            Выживание автомеханика • Автосохранение
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Касса</div>
+          <div id="stat-cash" class="text-sm sm:text-base font-black text-emerald-400 mono">$1&nbsp;030</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Сдано</div>
+          <div id="stat-cars" class="text-sm sm:text-base font-black text-white mono">1</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Смена</div>
+          <div id="stat-tier" class="text-sm sm:text-base font-black text-amber-400 mono">Ур. 1</div>
+        </div>
+
+        <button id="btn-shift" class="shop-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300 transition">☀️ ДЕНЬ</button>
+        <button id="btn-download" class="amber-btn px-3 py-2 rounded-xl text-xs font-black transition">
+          💾 Скачать
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная сетка -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Левая колонка: Подъёмник -->
+      <section class="lg:col-span-7 panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="car-class" class="text-[11px] uppercase tracking-wider font-extrabold text-amber-400">Капризный</div>
+            <h2 id="car-name" class="text-lg sm:text-xl font-black text-white leading-tight">Peugeot 308 (француз)</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400 font-semibold">Выплата</div>
+            <div id="car-payout" class="text-base sm:text-lg font-black text-emerald-400 mono">$1&nbsp;400</div>
+          </div>
+        </div>
+
+        <!-- Поломка и этапы -->
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-slate-200 font-semibold">
+            Поломка: <span id="car-fault" class="text-amber-300 font-bold">Замена цепей ГРМ</span>
+          </div>
+          <div id="car-stage" class="text-xs font-bold text-slate-400 mono">Этап 1/5</div>
+        </div>
+
+        <!-- Зона кликов по машине -->
+        <div id="car-bay" class="car-bay rounded-2xl bg-gradient-to-b from-slate-900/60 to-slate-950 border border-slate-800/90 min-h-[250px] sm:min-h-[290px] flex flex-col items-center justify-center p-4">
+          <div id="loading-overlay" class="text-center space-y-2 hidden">
+            <div class="w-9 h-9 mx-auto rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+            <div id="loading-text" class="text-xs font-bold text-slate-300">Следующее авто на подъёмнике...</div>
+          </div>
+
+          <svg id="car-svg" viewBox="0 0 420 170" class="car-svg w-full max-w-[400px] h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] car-slide-in">
+            <ellipse cx="210" cy="152" rx="165" ry="12" fill="rgba(0,0,0,0.55)"></ellipse>
+            <path id="car-body" d="M45 112 L68 74 L132 68 L178 36 L278 36 L326 70 L376 80 L386 114 L364 128 L64 128 Z" fill="#c084fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"></path>
+            <path d="M182 46 L270 46 L306 72 L152 72 Z" fill="#0f172a" opacity="0.82"></path>
+            <rect x="62" y="88" width="24" height="14" rx="4" fill="#fde047"></rect>
+            <rect x="352" y="88" width="24" height="14" rx="4" fill="#ef4444"></rect>
+            <circle cx="118" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5"></circle>
+            <circle cx="118" cy="128" r="12" fill="#cbd5e1"></circle>
+            <circle cx="318" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5"></circle>
+            <circle cx="318" cy="128" r="12" fill="#cbd5e1"></circle>
+          </svg>
+
+          <!-- Карточка вопроса от стажёра -->
+          <div id="intern-modal" class="hidden absolute inset-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 p-4 flex flex-col justify-center gap-3 z-20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-400">🙋 Стажёр спрашивает</span>
+              <span class="text-[11px] text-slate-400">Бонус за верный ответ</span>
+            </div>
+            <p id="intern-question" class="text-sm font-bold text-white leading-snug"></p>
+            <div id="intern-answers" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <!-- Плашка критической ошибки -->
+          <div id="error-modal" class="absolute inset-3 rounded-2xl bg-rose-950/95 border border-rose-500/70 p-4 flex flex-col items-center justify-center text-center gap-3 z-20 hidden">
+            <div class="text-sm font-black text-rose-200">⚠️ Сорвало резьбу / перегрев!</div>
+            <p id="error-text" class="text-xs text-rose-100/90 max-w-sm">Прикипел болт на жгут проводки «француза». Нужен ручной контроль.</p>
+            <button id="btn-fix-error" class="amber-btn px-4 py-2 rounded-xl text-xs font-black">
+              🔧 Устранить сбой
+            </button>
+          </div>
+        </div>
+
+        <!-- Прогресс ремонта машины -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="repair-label" class="text-slate-300">Тапай по машине (можно двумя пальцами!)</span>
+            <span id="repair-pct" class="text-amber-400 mono">0%</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div id="repair-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Прогресс смены до каждых 10 авто -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+            <span id="tier-progress-text">До следующей смены: 1 / 10 авто</span>
+            <span id="dps-text" class="mono text-emerald-400">+0.0 рем/сек</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div id="tier-bar" class="h-full bg-amber-400/80 transition-all duration-200" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- Лог гаража -->
+        <div id="log-box" class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-2.5 h-24 overflow-y-auto text-[11px] mono space-y-1 text-slate-300"><div>[18:23:18] Сдан Ford Focus II (Жгут проводки «француза») — +$780</div><div>[18:23:18] Сбой устранён, продолжаем ремонт.</div><div>[18:23:13] Гараж открыт. Днём крутим гайки, ночью качаем инструменты.</div><div>[17:51:10] Гараж открыт. Днём крутим гайки, ночью качаем инструменты.</div></div>
+      </section>
+
+      <!-- Правая колонка: Магазин и экспорт -->
+      <aside class="lg:col-span-5 panel rounded-2xl p-4 flex flex-col max-h-[690px]">
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800 mb-3">
+          <button id="tab-tools" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow">
+            🛠️ Инструменты
+          </button>
+          <button id="tab-staff" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            👷 Персонал
+          </button>
+          <button id="tab-save" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            💾 Экспорт
+          </button>
+        </div>
+
+        <div id="day-lock-banner" class="mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-center">
+          <div class="text-xs font-bold text-amber-300">☀️ СЕЙЧАС ДЕНЬ — МАГАЗИН ЗАКРЫТ</div>
+          <p class="text-[11px] text-slate-300 mt-0.5">Прокачивать гараж можно только <strong>ночью</strong>. Нажми «ДЕНЬ» сверху, чтобы сменить время.</p>
+        </div>
+
+        <div id="list-tools" class="space-y-2.5 overflow-y-auto flex-1 pr-1"><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Синяя изолента <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Держит всё, кроме совести. (+8/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$120</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Трещотка Cr-V <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Быстрее срывает прикипевший крепёж. (+22/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$450</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Сканер OBD-Pro <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Меньше лишних разборок. (+58/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$1&nbsp;400</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Пневмоинструмент <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Мощный удар по клину и ГБЦ. (+145/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$3&nbsp;800</button>
+        </div></div>
+        <div id="list-staff" class="hidden space-y-2.5 overflow-y-auto flex-1 pr-1"><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Стажёр <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Медленно помогает, но часто задаёт вопросы. (+1.2/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$350</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Автоэлектрик <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Разбирается в датчиках и проводке. (+4.5/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$1&nbsp;600</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Моторист <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Тянет ГБЦ и цепи по мануалу. (+12.5/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$4&nbsp;600</button>
+        </div><div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-white">Кофеварка в гараж <span class="text-amber-400 mono text-xs">×0</span></div>
+            <div class="text-[11px] text-slate-400">Бодрит всех в смене (+к авторемонту). (+6.5/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" disabled="">$2&nbsp;200</button>
+        </div></div>
+
+        <div id="list-save" class="hidden space-y-3 overflow-y-auto flex-1 pr-1">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
+            <div class="text-sm font-black text-amber-400">📲 Как добавить на экран телефона</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              В игру вшиты SVG-иконка, фавикон и манифест. Открой файл в браузере и нажми <strong>«На экран Домой»</strong> — получится отдельный кликер.
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+            <div class="text-sm font-bold text-white">Автономный файл (.html)</div>
+            <button id="btn-export-tab" class="amber-btn w-full py-2.5 px-4 rounded-xl font-black text-sm">
+              💾 Скачать garage_tycoon.html
+            </button>
+            <button id="btn-copy-status" class="shop-btn w-full py-2.5 px-4 rounded-xl font-bold text-xs text-slate-200">
+              📋 Скопировать сводку прогресса
+            </button>
+            <button id="btn-reset-save" class="shop-btn w-full py-2 px-4 rounded-xl font-bold text-xs text-rose-300">
+              🗑️ Сбросить сохранение
+            </button>
+            <div id="save-feedback" class="text-xs text-emerald-400 min-h-[1rem] mono"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "garage_tycoon_clicker_v1";
+
+    // Реалистичные поломки в долларах ($)
+    const FAULTS = [
+      { name: "Датчик коленвала", price: 300, stages: 2 },
+      { name: "Катушка зажигания и свечи", price: 240, stages: 2 },
+      { name: "Течь радиатора / патрубка", price: 360, stages: 3 },
+      { name: "Ступичный подшипник", price: 280, stages: 3 },
+      { name: "Прокладка ГБЦ", price: 1000, stages: 5 },
+      { name: "Стук 4-го цилиндра (EJ)", price: 1650, stages: 6 },
+      { name: "Замена цепей ГРМ", price: 1400, stages: 5 },
+      { name: "Ремонт турбины", price: 1250, stages: 5 },
+      { name: "Блок SBC / пневмостойка", price: 1550, stages: 4 },
+      { name: "Жгут проводки «француза»", price: 780, stages: 4 }
+    ];
+
+    // Автопарк от Lada до Мерсов, Subaru и JDM
+    const CARS = [
+      { name: "Lada Granta", cls: "Бюджет", color: "#94a3b8", minTier: 1, weight: 24 },
+      { name: "Lada Azimut", cls: "Кроссовер", color: "#38bdf8", minTier: 1, weight: 18 },
+      { name: "Ford Focus II", cls: "Европа", color: "#60a5fa", minTier: 1, weight: 18 },
+      { name: "Peugeot 308 (француз)", cls: "Капризный", color: "#c084fc", minTier: 1, weight: 14 },
+      { name: "VW Passat B5+", cls: "Седан", color: "#cbd5e1", minTier: 2, weight: 16 },
+      { name: "Toyota Camry XV40", cls: "Надёжный", color: "#e2e8f0", minTier: 2, weight: 15 },
+      { name: "Mercedes-Benz W124", cls: "Легенда", color: "#1e293b", minTier: 2, weight: 14 },
+      { name: "Subaru Impreza WRX", cls: "Боксёр", color: "#2563eb", minTier: 3, weight: 14 },
+      { name: "BMW E34 525i", cls: "Классика", color: "#334155", minTier: 3, weight: 13 },
+      { name: "Audi A6 C6", cls: "Бизнес", color: "#9ca3af", minTier: 3, weight: 12 },
+      { name: "Mercedes-Benz W211 E500", cls: "Премиум", color: "#475569", minTier: 4, weight: 12 },
+      { name: "Nissan Skyline GT-R R32", cls: "JDM-икона", color: "#0ea5e9", minTier: 4, weight: 10 },
+      { name: "Mitsubishi Lancer Evo IX", cls: "Ралли", color: "#f8fafc", minTier: 5, weight: 10 }
+    ];
+
+    const TOOLS = [
+      { id: "tape", name: "Синяя изолента", desc: "Держит всё, кроме совести.", baseCost: 120, power: 8 },
+      { id: "ratchet", name: "Трещотка Cr-V", desc: "Быстрее срывает прикипевший крепёж.", baseCost: 450, power: 22 },
+      { id: "scanner", name: "Сканер OBD-Pro", desc: "Меньше лишних разборок.", baseCost: 1400, power: 58 },
+      { id: "lift", name: "Пневмоинструмент", desc: "Мощный удар по клину и ГБЦ.", baseCost: 3800, power: 145 }
+    ];
+
+    const STAFF = [
+      { id: "intern", name: "Стажёр", desc: "Медленно помогает, но часто задаёт вопросы.", baseCost: 350, rps: 1.2 },
+      { id: "electric", name: "Автоэлектрик", desc: "Разбирается в датчиках и проводке.", baseCost: 1600, rps: 4.5 },
+      { id: "motorist", name: "Моторист", desc: "Тянет ГБЦ и цепи по мануалу.", baseCost: 4600, rps: 12.5 },
+      { id: "coffee", name: "Кофеварка в гараж", desc: "Бодрит всех в смене (+к авторемонту).", baseCost: 2200, rps: 6.5 }
+    ];
+
+    const INTERN_QUESTIONS = [
+      {
+        q: "Шеф, колёсные болты тянуть до характерного хруста?",
+        correct: "Нет, по моменту динамометрическим ключом",
+        wrong: ["Да, пока не перестанет крутиться", "Капнуть фиксатора и заварить"]
+      },
+      {
+        q: "Куда лить антифриз — в расширительный или в бачок омывателя?",
+        correct: "В систему охлаждения, омывайку не трогать",
+        wrong: ["В омыватель, чтобы стекло не мёрзло", "Смешать с моторным маслом"]
+      },
+      {
+        q: "Метки ГРМ не совпали на один зуб — заводим проверить?",
+        correct: "Нет, сначала выставляем метки заново",
+        wrong: ["Заводим, сам притрётся", "Снимаем ремень и едем на АКБ"]
+      }
+    ];
+
+    const state = {
+      cash: 250,
+      carsFixed: 0,
+      isNight: false,
+      tools: {},
+      staff: {},
+      currentCar: null,
+      repairProgress: 0,
+      errorActive: false,
+      internActive: false,
+      comboClicks: 0,
+      lastComboTime: 0
+    };
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getTier() {
+      return Math.floor(state.carsFixed / 10) + 1;
+    }
+
+    function formatNum(n) {
+      return Math.round(n).toLocaleString("ru-RU");
+    }
+
+    function getUpgradeCost(baseCost, count) {
+      return Math.round(baseCost * Math.pow(1.42, count));
+    }
+
+    function getClickPower() {
+      let power = 14;
+      for (const t of TOOLS) {
+        power += (state.tools[t.id] || 0) * t.power;
+      }
+      const now = Date.now();
+      const mult = now - state.lastComboTime < 1400 ? Math.min(1.8, 1 + state.comboClicks * 0.05) : 1;
+      return power * mult;
+    }
+
+    function getRepairPerSec() {
+      let rps = 0;
+      for (const s of STAFF) {
+        rps += (state.staff[s.id] || 0) * s.rps;
+      }
+      return rps;
+    }
+
+    function addLog(msg) {
+      const box = document.getElementById("log-box");
+      const line = document.createElement("div");
+      line.textContent = `[${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}] ${msg}`;
+      box.prepend(line);
+      while (box.children.length > 25) box.lastChild.remove();
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cash: state.cash,
+          carsFixed: state.carsFixed,
+          isNight: state.isNight,
+          tools: state.tools,
+          staff: state.staff
+        }));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.cash = Number(parsed.cash) || 250;
+        state.carsFixed = Number(parsed.carsFixed) || 0;
+        state.isNight = Boolean(parsed.isNight);
+        state.tools = parsed.tools || {};
+        state.staff = parsed.staff || {};
+      } catch (e) {}
+    }
+
+    function pickCar() {
+      const tier = getTier();
+      const pool = CARS.filter(c => c.minTier <= tier);
+      const totalWeight = pool.reduce((acc, c) => acc + c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0), 0);
+      let r = Math.random() * totalWeight;
+      let car = pool[0];
+      for (const c of pool) {
+        r -= c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0);
+        if (r <= 0) { car = c; break; }
+      }
+      const fault = FAULTS[Math.floor(Math.random() * FAULTS.length)];
+      const extraStages = Math.min(3, Math.floor((tier - 1) / 2));
+      const stages = fault.stages + extraStages;
+      const targetWork = (110 + tier * 42) * (stages / 2.2);
+      const payout = Math.round(fault.price * (1 + (tier - 1) * 0.14));
+      return { ...car, fault: fault.name, stages, targetWork, payout };
+    }
+
+    function spawnCar(isFirst = false) {
+      const loading = document.getElementById("loading-overlay");
+      const loadingText = document.getElementById("loading-text");
+      const svg = document.getElementById("car-svg");
+
+      state.currentCar = null;
+      state.repairProgress = 0;
+      state.errorActive = false;
+      state.internActive = false;
+      document.getElementById("intern-modal").classList.add("hidden");
+      document.getElementById("error-modal").classList.add("hidden");
+
+      svg.classList.add("hidden");
+      loading.classList.remove("hidden");
+      loadingText.textContent = isFirst ? "Открываем смену, загоняем первое авто..." : "Следующее авто на подъёмнике...";
+
+      setTimeout(() => {
+        const next = pickCar();
+        state.currentCar = next;
+        document.getElementById("car-class").textContent = next.cls;
+        document.getElementById("car-name").textContent = next.name;
+        document.getElementById("car-fault").textContent = next.fault;
+        document.getElementById("car-payout").textContent = "$" + formatNum(next.payout);
+        document.getElementById("car-body").setAttribute("fill", next.color);
+
+        loading.classList.add("hidden");
+        svg.classList.remove("hidden");
+        svg.classList.remove("car-slide-in");
+        void svg.offsetWidth;
+        svg.classList.add("car-slide-in");
+        updateHud();
+      }, isFirst ? 1750 : 750);
+    }
+
+    function spawnFloat(x, y, text) {
+      const bay = document.getElementById("car-bay");
+      const rect = bay.getBoundingClientRect();
+      const el = document.createElement("div");
+      el.className = "float-pop mono";
+      el.textContent = text;
+      el.style.left = (x - rect.left) + "px";
+      el.style.top = (y - rect.top) + "px";
+      bay.appendChild(el);
+      setTimeout(() => el.remove(), 760);
+    }
+
+    function triggerInternQuestion() {
+      if (state.internActive || state.errorActive || !state.currentCar) return;
+      const internCount = state.staff.intern || 0;
+      if (internCount <= 0) return;
+
+      state.internActive = true;
+      const qData = INTERN_QUESTIONS[Math.floor(Math.random() * INTERN_QUESTIONS.length)];
+      const options = shuffle([
+        { text: qData.correct, ok: true },
+        ...qData.wrong.map(t => ({ text: t, ok: false }))
+      ]);
+
+      document.getElementById("intern-question").textContent = qData.q;
+      const wrap = document.getElementById("intern-answers");
+      wrap.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "shop-btn text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.internActive = false;
+          document.getElementById("intern-modal").classList.add("hidden");
+          if (opt.ok && state.currentCar) {
+            state.repairProgress = Math.min(state.currentCar.targetWork, state.repairProgress + state.currentCar.targetWork * 0.16);
+            addLog("Стажёр понял правильно! +16% к ремонту.");
+            checkCarFinished();
+          } else {
+            addLog("Стажёр накосячил — пришлось перепроверять узел.");
+          }
+          updateHud();
+        });
+        wrap.appendChild(btn);
+      });
+      document.getElementById("intern-modal").classList.remove("hidden");
+    }
+
+    function applyRepair(amount, x, y) {
+      if (!state.currentCar || state.errorActive || state.internActive) return;
+      state.repairProgress += amount;
+      if (typeof x === "number" && typeof y === "number") {
+        spawnFloat(x, y, "+" + Math.round(amount));
+      }
+      if (!state.errorActive && Math.random() < 0.012) {
+        state.errorActive = true;
+        document.getElementById("error-text").textContent = "Прикипел болт на " + state.currentCar.fault.toLowerCase() + ". Нужен ручной контроль.";
+        document.getElementById("error-modal").classList.remove("hidden");
+        return;
+      }
+      checkCarFinished();
+      updateHud();
+    }
+
+    function checkCarFinished() {
+      const car = state.currentCar;
+      if (!car || state.repairProgress < car.targetWork) return;
+
+      state.cash += car.payout;
+      state.carsFixed += 1;
+      addLog(`Сдан ${car.name} (${car.fault}) — +$${formatNum(car.payout)}`);
+
+      if (state.carsFixed % 10 === 0) {
+        const bonus = getTier() * 1000;
+        state.cash += bonus;
+        addLog(`🏆 Бонус за 10 машин! +$${formatNum(bonus)} в кассу.`);
+      }
+
+      saveGame();
+      spawnCar(false);
+    }
+
+    function handleCarTap(clientX, clientY) {
+      const now = Date.now();
+      state.comboClicks = now - state.lastComboTime < 1400 ? state.comboClicks + 1 : 1;
+      state.lastComboTime = now;
+      applyRepair(getClickPower(), clientX, clientY);
+    }
+
+    function renderShop() {
+      const toolsEl = document.getElementById("list-tools");
+      const staffEl = document.getElementById("list-staff");
+      const locked = !state.isNight;
+      document.getElementById("day-lock-banner").classList.toggle("hidden", !locked);
+
+      toolsEl.innerHTML = "";
+      for (const t of TOOLS) {
+        const count = state.tools[t.id] || 0;
+        const cost = getUpgradeCost(t.baseCost, count);
+        const canBuy = !locked && state.cash >= cost;
+        const card = document.createElement("div");
+        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="text-sm font-extrabold text-white">${t.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
+            <div class="text-[11px] text-slate-400">${t.desc} (+${t.power}/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (locked || state.cash < cost) return;
+          state.cash -= cost;
+          state.tools[t.id] = count + 1;
+          addLog(`Куплено: ${t.name} (×${count + 1})`);
+          saveGame();
+          updateHud();
+        });
+        toolsEl.appendChild(card);
+      }
+
+      staffEl.innerHTML = "";
+      for (const s of STAFF) {
+        const count = state.staff[s.id] || 0;
+        const cost = getUpgradeCost(s.baseCost, count);
+        const canBuy = !locked && state.cash >= cost;
+        const card = document.createElement("div");
+        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="text-sm font-extrabold text-white">${s.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
+            <div class="text-[11px] text-slate-400">${s.desc} (+${s.rps}/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (locked || state.cash < cost) return;
+          state.cash -= cost;
+          state.staff[s.id] = count + 1;
+          addLog(`Нанят: ${s.name} (×${count + 1})`);
+          saveGame();
+          updateHud();
+        });
+        staffEl.appendChild(card);
+      }
+    }
+
+    function updateHud() {
+      const tier = getTier();
+      const inTier = state.carsFixed % 10;
+      document.getElementById("stat-cash").textContent = "$" + formatNum(state.cash);
+      document.getElementById("stat-cars").textContent = state.carsFixed;
+      document.getElementById("stat-tier").textContent = "Ур. " + tier;
+      document.getElementById("shift-btn")?.remove();
+      const shiftBtn = document.getElementById("btn-shift");
+      shiftBtn.textContent = state.isNight ? "🌙 НОЧЬ" : "☀️ ДЕНЬ";
+      document.getElementById("tier-progress-text").textContent = `До следующей смены: ${inTier} / 10 авто`;
+      document.getElementById("tier-bar").style.width = (inTier * 10) + "%";
+      document.getElementById("dps-text").textContent = "+" + getRepairPerSec().toFixed(1) + " рем/сек";
+
+      if (state.currentCar) {
+        const pct = Math.min(100, (state.repairProgress / state.currentCar.targetWork) * 100);
+        const stage = Math.min(state.currentCar.stages, Math.floor((pct / 100) * state.currentCar.stages) + 1);
+        document.getElementById("repair-bar").style.width = pct.toFixed(1) + "%";
+        document.getElementById("repair-pct").textContent = Math.round(pct) + "%";
+        document.getElementById("car-stage").textContent = `Этап ${stage}/${state.currentCar.stages}`;
+      }
+      renderShop();
+    }
+
+    // Вкладки
+    const tabTools = document.getElementById("tab-tools");
+    const tabStaff = document.getElementById("tab-staff");
+    const tabSave = document.getElementById("tab-save");
+    function setActiveTab(active) {
+      const on = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow";
+      const off = "py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
+      tabTools.className = active === "tools" ? on : off;
+      tabStaff.className = active === "staff" ? on : off;
+      tabSave.className = active === "save" ? on : off;
+      document.getElementById("list-tools").classList.toggle("hidden", active !== "tools");
+      document.getElementById("list-staff").classList.toggle("hidden", active !== "staff");
+      document.getElementById("list-save").classList.toggle("hidden", active !== "save");
+    }
+    tabTools.addEventListener("click", () => setActiveTab("tools"));
+    tabStaff.addEventListener("click", () => setActiveTab("staff"));
+    tabSave.addEventListener("click", () => setActiveTab("save"));
+
+    // Мультитач
+    const carBay = document.getElementById("car-bay");
+    const activePointers = new Set();
+    let lastTouchTime = 0;
+
+    carBay.addEventListener("pointerdown", (e) => {
+      if (state.errorActive || state.internActive || !state.currentCar) return;
+      if (e.target.closest("button")) return;
+      if (e.pointerType === "touch") {
+        e.preventDefault();
+        lastTouchTime = Date.now();
+      }
+      if (activePointers.has(e.pointerId)) return;
+      activePointers.add(e.pointerId);
+      handleCarTap(e.clientX, e.clientY);
+    });
+    const releasePointer = (e) => activePointers.delete(e.pointerId);
+    carBay.addEventListener("pointerup", releasePointer);
+    carBay.addEventListener("pointercancel", releasePointer);
+    carBay.addEventListener("click", (e) => {
+      if (Date.now() - lastTouchTime < 450) return;
+      if (e.target.closest("button")) return;
+      handleCarTap(e.clientX, e.clientY);
+    });
+
+    document.getElementById("btn-fix-error").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.errorActive = false;
+      document.getElementById("error-modal").classList.add("hidden");
+      addLog("Сбой устранён, продолжаем ремонт.");
+    });
+
+    document.getElementById("btn-shift").addEventListener("click", () => {
+      state.isNight = !state.isNight;
+      addLog(state.isNight ? "🌙 Наступила ночь — магазин открыт." : "☀️ Наступил день — за работу.");
+      saveGame();
+      updateHud();
+    });
+
+    function exportStandaloneHtml() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "garage_tycoon.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById("save-feedback").textContent = "Файл garage_tycoon.html скачан.";
+    }
+    document.getElementById("btn-download").addEventListener("click", exportStandaloneHtml);
+    document.getElementById("btn-export-tab").addEventListener("click", exportStandaloneHtml);
+
+    document.getElementById("btn-copy-status").addEventListener("click", () => {
+      const summary = `Гаражный Тайкун: Кликер | Касса: $${formatNum(state.cash)} | Сдано: ${state.carsFixed} | Смена: Ур. ${getTier()}`;
+      const ta = document.createElement("textarea");
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      document.getElementById("save-feedback").textContent = "Сводка скопирована.";
+    });
+
+    document.getElementById("btn-reset-save").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state.cash = 250;
+      state.carsFixed = 0;
+      state.isNight = false;
+      state.tools = {};
+      state.staff = {};
+      addLog("Сохранение сброшено.");
+      updateHud();
+      spawnCar(true);
+    });
+
+    // Авторемонт и вопросы стажёра
+    setInterval(() => {
+      const rps = getRepairPerSec();
+      if (rps > 0 && state.currentCar && !state.errorActive && !state.internActive) {
+        applyRepair(rps * 0.25);
+      }
+      if ((state.staff.intern || 0) > 0 && Math.random() < 0.022) {
+        triggerInternQuestion();
+      }
+    }, 250);
+
+    // Старт
+    loadGame();
+    addLog("Гараж открыт. Днём крутим гайки, ночью качаем инструменты.");
+    updateHud();
+    spawnCar(true);
+  </script>
+
+</body></html>
