@@ -1,125 +1,842 @@
-<!-- ... existing ... -->
-      const CAR_TIERS = [
-        {
-          brand: "Renault",
-          model: "Logan",
-          name: "Renault Logan",
-          reward: 300,
-          stages: [
-            { label: "Ходовая и тормоза", need: 270 },
-            { label: "Масло, фильтры и тест-драйв", need: 360 }
-          ],
-          electronicsStage: { label: "Блок BSI и датчики (электрика)", need: 240 }
-        },
-        {
-          brand: "Volkswagen",
-          model: "Golf Mk5",
-          name: "Volkswagen Golf Mk5",
-          reward: 520,
-          stages: [
-            { label: "Сцепление и маховик", need: 410 },
-            { label: "Сайлентблоки и ТО", need: 480 }
-          ],
-          electronicsStage: { label: "Блок комфорта и CAN-шина (электрика)", need: 290 }
-        },
-        {
-          brand: "Peugeot",
-          model: "308",
-          name: "Peugeot 308",
-          reward: 650,
-          stages: [
-            { label: "Сцепление и КПП", need: 495 },
-            { label: "Подвеска и жгут проводки", need: 585 }
-          ],
-          electronicsStage: { label: "Мультиплекс и ЭБУ (электрика)", need: 320 }
-        },
-        {
-          brand: "Toyota",
-          model: "Corolla E150",
-          name: "Toyota Corolla E150",
-          reward: 920,
-          stages: [
-            { label: "Тормозные суппорты и ступицы", need: 640 },
-            { label: "Цепь ГРМ и диагностика", need: 740 }
-          ],
-          electronicsStage: { label: "Датчики ABS и ЭБУ (электрика)", need: 350 }
-        },
-        {
-          brand: "Citroën",
-          model: "C5",
-          name: "Citroën C5",
-          reward: 1250,
-          stages: [
-            { label: "Гидроактив и рычаги", need: 855 },
-            { label: "Выхлоп, турбина и сход-развал", need: 990 }
-          ],
-          electronicsStage: { label: "CAN-шина и датчики высоты (электрика)", need: 410 }
-        },
-        {
-          brand: "BMW",
-          model: "320i E90",
-          name: "BMW 320i E90",
-          reward: 1650,
-          stages: [
-            { label: "Вальветроник и прокладки", need: 1080 },
-            { label: "Кардан, редуктор и тест-драйв", need: 1240 }
-          ],
-          electronicsStage: { label: "FRM-блок и датчики (электрика)", need: 460 }
-        },
-        {
-          brand: "Mazda",
-          model: "3 MPS",
-          name: "Mazda 3 MPS",
-          reward: 1900,
-          stages: [
-            { label: "Турбина и интеркулер", need: 1220 },
-            { label: "Приводы и тормоза", need: 1410 }
-          ],
-          electronicsStage: { label: "Датчики наддува и проводка (электрика)", need: 490 }
-        },
-        {
-          brand: "Renault",
-          model: "Mégane R.S.",
-          name: "Renault Mégane R.S.",
-          reward: 2100,
-          stages: [
-            { label: "Шасси и тормозная система", need: 1350 },
-            { label: "Настройка наддува и тест-драйв", need: 1620 }
-          ],
-          electronicsStage: { label: "Блок RS Monitor и проводка (электрика)", need: 500 }
-        },
-        {
-          brand: "Audi",
-          model: "A4 B8",
-          name: "Audi A4 B8",
-          reward: 2550,
-          stages: [
-            { label: "S-tronic и мехатроник", need: 1580 },
-            { label: "Многорычажка и ТО", need: 1820 }
-          ],
-          electronicsStage: { label: "MMI и блоки управления (электрика)", need: 560 }
-        },
-        {
-          brand: "Peugeot",
-          model: "508 GT",
-          name: "Peugeot 508 GT",
-          reward: 2950,
-          stages: [
-            { label: "АКПП и приводы", need: 1750 },
-            { label: "Подвеска и финальная проверка", need: 2050 }
-          ],
-          electronicsStage: { label: "Матричная оптика и ЭБУ (электрика)", need: 610 }
-        },
-        {
-          brand: "Nissan",
-          model: "Skyline GT-R R32",
-          name: "Nissan Skyline GT-R R32",
-          reward: 3500,
-          stages: [
-            { label: "ATTESA E-TS и трансмиссия", need: 2050 },
-            { label: "Настройка твин-турбо и стенд", need: 2350 }
-          ],
-          electronicsStage: { label: "Коса ЭБУ и датчики (электрика)", need: 680 }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Гараж Кликер" />
+  <title>Гаражный Тайкун: Кликер</title>
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23f59e0b'/%3E%3Cpath d='M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z' stroke='%23111827' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%A2%D0%B0%D0%B9%D0%BA%D1%83%D0%BD%3A%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22short_name%22%3A%22%D0%93%D0%B0%D1%80%D0%B0%D0%B6%20%D0%9A%D0%BB%D0%B8%D0%BA%D0%B5%D1%80%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1318%22%2C%22theme_color%22%3A%22%23f59e0b%22%7D" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f1318 55%, #07090c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .car-bay {
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .car-bay:active .car-svg { transform: scale(0.965); }
+    .car-svg { transition: transform 90ms ease-out; }
+    .float-pop {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fbbf24;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      animation: popUp 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 30;
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
+    }
+    .amber-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090d16;
+      box-shadow: 0 8px 24px -6px rgba(245, 158, 11, 0.45);
+    }
+    .amber-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .amber-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .shop-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .shop-btn:hover:not(:disabled) { border-color: #f59e0b; }
+    .shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .car-slide-in { animation: slideIn 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(65px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-3">
+    <!-- Верхняя панель -->
+    <header class="panel rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shadow-amber-500/20">
+          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
+              <circle cx="32" cy="32" r="20" fill="#f59e0b"/>
+              <path d="M22 42L42 22M24 22h10v4H28v6h-4V22zm16 14h4v6h-6v-4h2v-2z" stroke="#111827" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-400 leading-none">
+            ГАРАЖНЫЙ ТАЙКУН: КЛИКЕР
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
+            Выживание автомеханика • Автосохранение
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Касса</div>
+          <div id="stat-cash" class="text-sm sm:text-base font-black text-emerald-400 mono">$0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Сдано</div>
+          <div id="stat-cars" class="text-sm sm:text-base font-black text-white mono">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Смена</div>
+          <div id="stat-tier" class="text-sm sm:text-base font-black text-amber-400 mono">Ур. 1</div>
+        </div>
+        <div id="rent-badge" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right transition">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Аренда</div>
+          <div id="stat-rent" class="text-sm sm:text-base font-black text-amber-300 mono">День 1 • $5 000</div>
+        </div>
+
+        <button id="btn-shift" class="shop-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300 transition">
+          ☀️ ДЕНЬ
+        </button>
+        <button id="btn-download" class="amber-btn px-3 py-2 rounded-xl text-xs font-black transition">
+          💾 Скачать
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная сетка -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Левая колонка: Подъёмник -->
+      <section class="lg:col-span-7 panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="car-class" class="text-[11px] uppercase tracking-wider font-extrabold text-amber-400">Класс авто</div>
+            <h2 id="car-name" class="text-lg sm:text-xl font-black text-white leading-tight">Загрузка...</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400 font-semibold">Выплата</div>
+            <div id="car-payout" class="text-base sm:text-lg font-black text-emerald-400 mono">$0</div>
+          </div>
+        </div>
+
+        <!-- Поломка и этапы -->
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-slate-200 font-semibold">
+            Поломка: <span id="car-fault" class="text-amber-300 font-bold">—</span>
+          </div>
+          <div id="car-stage" class="text-xs font-bold text-slate-400 mono">Этап 1/3</div>
+        </div>
+
+        <!-- Зона кликов по машине -->
+        <div id="car-bay" class="car-bay rounded-2xl bg-gradient-to-b from-slate-900/60 to-slate-950 border border-slate-800/90 min-h-[250px] sm:min-h-[290px] flex flex-col items-center justify-center p-4">
+          <div id="loading-overlay" class="text-center space-y-2">
+            <div class="w-9 h-9 mx-auto rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+            <div id="loading-text" class="text-xs font-bold text-slate-300">Загоняем авто на подъёмник...</div>
+          </div>
+
+          <svg id="car-svg" viewBox="0 0 420 170" class="car-svg hidden w-full max-w-[400px] h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]">
+            <ellipse cx="210" cy="152" rx="165" ry="12" fill="rgba(0,0,0,0.55)" />
+            <path id="car-body" d="M45 112 L68 74 L132 68 L178 36 L278 36 L326 70 L376 80 L386 114 L364 128 L64 128 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M182 46 L270 46 L306 72 L152 72 Z" fill="#0f172a" opacity="0.82" />
+            <rect x="62" y="88" width="24" height="14" rx="4" fill="#fde047" />
+            <rect x="352" y="88" width="24" height="14" rx="4" fill="#ef4444" />
+            <circle cx="118" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5" />
+            <circle cx="118" cy="128" r="12" fill="#cbd5e1" />
+            <circle cx="318" cy="128" r="27" fill="#111827" stroke="#475569" stroke-width="5" />
+            <circle cx="318" cy="128" r="12" fill="#cbd5e1" />
+          </svg>
+
+          <!-- Карточка вопроса от стажёра -->
+          <div id="intern-modal" class="hidden absolute inset-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 p-4 flex flex-col justify-center gap-3 z-20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-400">🙋 Стажёр спрашивает</span>
+              <span class="text-[11px] text-slate-400">Бонус за верный ответ</span>
+            </div>
+            <p id="intern-question" class="text-sm font-bold text-white leading-snug"></p>
+            <div id="intern-answers" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <!-- Плашка критической ошибки -->
+          <div id="error-modal" class="hidden absolute inset-3 rounded-2xl bg-rose-950/95 border border-rose-500/70 p-4 flex flex-col items-center justify-center text-center gap-3 z-20">
+            <div class="text-sm font-black text-rose-200">⚠️ Сорвало резьбу / перегрев!</div>
+            <p id="error-text" class="text-xs text-rose-100/90 max-w-sm"></p>
+            <button id="btn-fix-error" class="amber-btn px-4 py-2 rounded-xl text-xs font-black">
+              🔧 Устранить сбой
+            </button>
+          </div>
+        </div>
+
+        <!-- Прогресс ремонта машины -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="repair-label" class="text-slate-300">Тапай по машине (можно двумя пальцами!)</span>
+            <span id="repair-pct" class="text-amber-400 mono">0%</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div id="repair-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Прогресс смены до каждых 10 авто -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+            <span id="tier-progress-text">До следующей смены: 0 / 10 авто</span>
+            <span id="dps-text" class="mono text-emerald-400">+$0/сек</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div id="tier-bar" class="h-full bg-amber-400/80 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Лог гаража -->
+        <div id="log-box" class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-2.5 h-24 overflow-y-auto text-[11px] mono space-y-1 text-slate-300"></div>
+      </section>
+
+      <!-- Правая колонка: Магазин и экспорт -->
+      <aside class="lg:col-span-5 panel rounded-2xl p-4 flex flex-col max-h-[690px]">
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800 mb-3">
+          <button id="tab-tools" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow">
+            🛠️ Инструменты
+          </button>
+          <button id="tab-staff" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            👷 Персонал
+          </button>
+          <button id="tab-save" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            💾 Экспорт
+          </button>
+        </div>
+
+        <div id="day-lock-banner" class="hidden mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-center">
+          <div class="text-xs font-bold text-amber-300">☀️ СЕЙЧАС ДЕНЬ — МАГАЗИН ЗАКРЫТ</div>
+          <p class="text-[11px] text-slate-300 mt-0.5">Прокачивать гараж можно только <strong>ночью</strong>. Нажми «ДЕНЬ» сверху, чтобы сменить время.</p>
+        </div>
+
+        <div id="list-tools" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+        <div id="list-staff" class="hidden space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+
+        <div id="list-save" class="hidden space-y-3 overflow-y-auto flex-1 pr-1">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
+            <div class="text-sm font-black text-amber-400">📲 Как добавить на экран телефона</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              В игру вшиты SVG-иконка, фавикон и манифест. Открой файл в браузере и нажми <strong>«На экран Домой»</strong> — получится отдельный кликер.
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+            <div class="text-sm font-bold text-white">Автономный файл (.html)</div>
+            <button id="btn-export-tab" class="amber-btn w-full py-2.5 px-4 rounded-xl font-black text-sm">
+              💾 Скачать garage_tycoon.html
+            </button>
+            <button id="btn-copy-status" class="shop-btn w-full py-2.5 px-4 rounded-xl font-bold text-xs text-slate-200">
+              📋 Скопировать сводку прогресса
+            </button>
+            <button id="btn-reset-save" class="shop-btn w-full py-2 px-4 rounded-xl font-bold text-xs text-rose-300">
+              🗑️ Сбросить сохранение
+            </button>
+            <div id="save-feedback" class="text-xs text-emerald-400 min-h-[1rem] mono"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "garage_tycoon_clicker_v1";
+    const RENT_PERIOD_DAYS = 30;
+    const DAY_DURATION_SEC = 30;
+    const RENT_AMOUNT = 5000;
+
+    // Реалистичные поломки в долларах ($)
+    const FAULTS = [
+      { name: "Датчик коленвала", price: 300, stages: 2 },
+      { name: "Катушка зажигания и свечи", price: 240, stages: 2 },
+      { name: "Течь радиатора / патрубка", price: 360, stages: 3 },
+      { name: "Ступичный подшипник", price: 280, stages: 3 },
+      { name: "Прокладка ГБЦ", price: 1000, stages: 5 },
+      { name: "Стук 4-го цилиндра (EJ)", price: 1650, stages: 6 },
+      { name: "Замена цепей ГРМ", price: 1400, stages: 5 },
+      { name: "Ремонт турбины", price: 1250, stages: 5 },
+      { name: "Блок SBC / пневмостойка", price: 1550, stages: 4 },
+      { name: "Жгут проводки «француза»", price: 780, stages: 4 }
+    ];
+
+    // Автопарк от Lada до Мерсов, Subaru и JDM
+    const CARS = [
+      { name: "Lada Granta", cls: "Бюджет", color: "#94a3b8", minTier: 1, weight: 24 },
+      { name: "Lada Azimut", cls: "Кроссовер", color: "#38bdf8", minTier: 1, weight: 18 },
+      { name: "Ford Focus II", cls: "Европа", color: "#60a5fa", minTier: 1, weight: 18 },
+      { name: "Peugeot 308 (француз)", cls: "Капризный", color: "#c084fc", minTier: 1, weight: 14 },
+      { name: "VW Passat B5+", cls: "Седан", color: "#cbd5e1", minTier: 2, weight: 16 },
+      { name: "Toyota Camry XV40", cls: "Надёжный", color: "#e2e8f0", minTier: 2, weight: 15 },
+      { name: "Mercedes-Benz W124", cls: "Легенда", color: "#1e293b", minTier: 2, weight: 14 },
+      { name: "Subaru Impreza WRX", cls: "Боксёр", color: "#2563eb", minTier: 3, weight: 14 },
+      { name: "BMW E34 525i", cls: "Классика", color: "#334155", minTier: 3, weight: 13 },
+      { name: "Audi A6 C6", cls: "Бизнес", color: "#9ca3af", minTier: 3, weight: 12 },
+      { name: "Mercedes-Benz W211 E500", cls: "Премиум", color: "#475569", minTier: 4, weight: 12 },
+      { name: "Nissan Skyline GT-R R32", cls: "JDM-икона", color: "#0ea5e9", minTier: 4, weight: 10 },
+      { name: "Mitsubishi Lancer Evo IX", cls: "Ралли", color: "#f8fafc", minTier: 5, weight: 10 }
+    ];
+
+    const TOOLS = [
+      { id: "tape", name: "Синяя изолента", desc: "Держит всё, кроме совести.", baseCost: 120, power: 8 },
+      { id: "ratchet", name: "Трещотка Cr-V", desc: "Быстрее срывает прикипевший крепёж.", baseCost: 450, power: 22 },
+      { id: "scanner", name: "Сканер OBD-Pro", desc: "Меньше лишних разборок.", baseCost: 1400, power: 58 },
+      { id: "lift", name: "Пневмоинструмент", desc: "Мощный удар по клину и ГБЦ.", baseCost: 3800, power: 145 }
+    ];
+
+    const STAFF = [
+      { id: "intern", name: "Стажёр", desc: "Медленно помогает, но часто задаёт вопросы.", baseCost: 350, rps: 1.2 },
+      { id: "electric", name: "Автоэлектрик", desc: "Разбирается в датчиках и проводке.", baseCost: 1600, rps: 4.5 },
+      { id: "motorist", name: "Моторист", desc: "Тянет ГБЦ и цепи по мануалу.", baseCost: 4600, rps: 12.5 },
+      { id: "coffee", name: "Кофеварка в гараж", desc: "Бодрит всех в смене (+к авторемонту).", baseCost: 2200, rps: 6.5 }
+    ];
+
+    const INTERN_QUESTIONS = [
+      {
+        q: "Шеф, колёсные болты тянуть до характерного хруста?",
+        correct: "Нет, по моменту динамометрическим ключом",
+        wrong: ["Да, пока не перестанет крутиться", "Капнуть фиксатора и заварить"]
+      },
+      {
+        q: "Куда лить антифриз — в расширительный или в бачок омывателя?",
+        correct: "В систему охлаждения, омывайку не трогать",
+        wrong: ["В омыватель, чтобы стекло не мёрзло", "Смешать с моторным маслом"]
+      },
+      {
+        q: "Метки ГРМ не совпали на один зуб — заводим проверить?",
+        correct: "Нет, сначала выставляем метки заново",
+        wrong: ["Заводим, сам притрётся", "Снимаем ремень и едем на АКБ"]
+      }
+    ];
+
+    const state = {
+      cash: 250,
+      carsFixed: 0,
+      day: 1,
+      dayTimer: 0,
+      rentAmount: RENT_AMOUNT,
+      rentDebt: 0,
+      isNight: false,
+      tools: {},
+      staff: {},
+      currentCar: null,
+      repairProgress: 0,
+      errorActive: false,
+      internActive: false,
+      comboClicks: 0,
+      lastComboTime: 0
+    };
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getTier() {
+      return Math.floor(state.carsFixed / 10) + 1;
+    }
+
+    // Каждые 10 сданных авто увеличивают объём ремонта на 25% (до x3.0)
+    function getCarLengthMultiplier() {
+      const decadeSteps = Math.floor(state.carsFixed / 10);
+      return Math.min(3.0, 1 + decadeSteps * 0.25);
+    }
+
+    function formatNum(n) {
+      return Math.round(n).toLocaleString("ru-RU");
+    }
+
+    function getUpgradeCost(baseCost, count) {
+      return Math.round(baseCost * Math.pow(1.42, count));
+    }
+
+    function getClickPower() {
+      let power = 14;
+      for (const t of TOOLS) {
+        power += (state.tools[t.id] || 0) * t.power;
+      }
+      const now = Date.now();
+      const mult = now - state.lastComboTime < 1400 ? Math.min(1.8, 1 + state.comboClicks * 0.05) : 1;
+      return power * mult;
+    }
+
+    function getRepairPerSec() {
+      let rps = 0;
+      for (const s of STAFF) {
+        rps += (state.staff[s.id] || 0) * s.rps;
+      }
+      if (state.rentDebt > 0) {
+        rps *= 0.75;
+      }
+      return rps;
+    }
+
+    function getDaysUntilRent() {
+      const mod = state.day % RENT_PERIOD_DAYS;
+      return mod === 0 ? 0 : RENT_PERIOD_DAYS - mod;
+    }
+
+    function processRentDue() {
+      const due = Math.max(0, Number(state.rentAmount) || RENT_AMOUNT) + Math.max(0, Number(state.rentDebt) || 0);
+      if (state.cash >= due) {
+        state.cash -= due;
+        state.rentDebt = 0;
+        addLog(`🏠 Аренда $${formatNum(due)} оплачена вовремя.`);
+      } else {
+        const paid = Math.max(0, state.cash);
+        state.cash = 0;
+        state.rentDebt = due - paid;
+        addLog(`⚠️ Не хватило на аренду! Долг: $${formatNum(state.rentDebt)}. Штраф -25% к авторемонту.`);
+      }
+      state.rentAmount = RENT_AMOUNT;
+    }
+
+    function advanceDayTick(dtSec) {
+      state.dayTimer += dtSec;
+      while (state.dayTimer >= DAY_DURATION_SEC) {
+        state.dayTimer -= DAY_DURATION_SEC;
+        state.day += 1;
+        if (state.day % RENT_PERIOD_DAYS === 0) {
+          processRentDue();
         }
-      ];
-<!-- ... existing ... -->
+      }
+    }
+
+    function addLog(msg) {
+      const box = document.getElementById("log-box");
+      const line = document.createElement("div");
+      line.textContent = `[${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}] ${msg}`;
+      box.prepend(line);
+      while (box.children.length > 25) box.lastChild.remove();
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cash: state.cash,
+          carsFixed: state.carsFixed,
+          day: state.day,
+          dayTimer: state.dayTimer,
+          rentAmount: state.rentAmount,
+          rentDebt: state.rentDebt,
+          isNight: state.isNight,
+          tools: state.tools,
+          staff: state.staff
+        }));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const cashNum = Number(parsed.cash);
+        const carsNum = Number(parsed.carsFixed);
+        const dayNum = Number(parsed.day);
+        const timerNum = Number(parsed.dayTimer);
+        const rentNum = Number(parsed.rentAmount);
+        const debtNum = Number(parsed.rentDebt);
+
+        state.cash = Number.isFinite(cashNum) ? Math.max(0, cashNum) : 250;
+        state.carsFixed = Number.isFinite(carsNum) ? Math.max(0, Math.floor(carsNum)) : 0;
+        state.day = Number.isFinite(dayNum) && dayNum >= 1 ? Math.floor(dayNum) : 1;
+        state.dayTimer = Number.isFinite(timerNum) && timerNum >= 0 ? timerNum % DAY_DURATION_SEC : 0;
+        state.rentAmount = Number.isFinite(rentNum) && rentNum > 0 ? rentNum : RENT_AMOUNT;
+        state.rentDebt = Number.isFinite(debtNum) && debtNum >= 0 ? debtNum : 0;
+        state.isNight = Boolean(parsed.isNight);
+        state.tools = parsed.tools && typeof parsed.tools === "object" ? parsed.tools : {};
+        state.staff = parsed.staff && typeof parsed.staff === "object" ? parsed.staff : {};
+      } catch (e) {}
+    }
+
+    function pickCar() {
+      const tier = getTier();
+      const pool = CARS.filter(c => c.minTier <= tier);
+      const totalWeight = pool.reduce((acc, c) => acc + c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0), 0);
+      let r = Math.random() * totalWeight;
+      let car = pool[0];
+      for (const c of pool) {
+        r -= c.weight + (tier > 2 && c.minTier >= 2 ? 4 : 0);
+        if (r <= 0) { car = c; break; }
+      }
+      const fault = FAULTS[Math.floor(Math.random() * FAULTS.length)];
+      const extraStages = Math.min(3, Math.floor((tier - 1) / 2));
+      const stages = fault.stages + extraStages;
+      const lengthMult = getCarLengthMultiplier();
+      const targetWork = (110 + tier * 42) * (stages / 2.2) * lengthMult;
+      const payout = Math.round(fault.price * (1 + (tier - 1) * 0.14));
+      return { ...car, fault: fault.name, stages, targetWork, payout, lengthMult };
+    }
+
+    function spawnCar(isFirst = false) {
+      const loading = document.getElementById("loading-overlay");
+      const loadingText = document.getElementById("loading-text");
+      const svg = document.getElementById("car-svg");
+
+      state.currentCar = null;
+      state.repairProgress = 0;
+      state.errorActive = false;
+      state.internActive = false;
+      document.getElementById("intern-modal").classList.add("hidden");
+      document.getElementById("error-modal").classList.add("hidden");
+
+      svg.classList.add("hidden");
+      loading.classList.remove("hidden");
+      loadingText.textContent = isFirst ? "Открываем смену, загоняем первое авто..." : "Следующее авто на подъёмнике...";
+
+      setTimeout(() => {
+        const next = pickCar();
+        state.currentCar = next;
+        document.getElementById("car-class").textContent = next.cls;
+        document.getElementById("car-name").textContent = next.name;
+        document.getElementById("car-fault").textContent = next.fault;
+        document.getElementById("car-payout").textContent = "$" + formatNum(next.payout);
+        document.getElementById("car-body").setAttribute("fill", next.color);
+
+        loading.classList.add("hidden");
+        svg.classList.remove("hidden");
+        svg.classList.remove("car-slide-in");
+        void svg.offsetWidth;
+        svg.classList.add("car-slide-in");
+        updateHud();
+      }, isFirst ? 1750 : 750);
+    }
+
+    function spawnFloat(x, y, text) {
+      const bay = document.getElementById("car-bay");
+      const rect = bay.getBoundingClientRect();
+      const el = document.createElement("div");
+      el.className = "float-pop mono";
+      el.textContent = text;
+      el.style.left = (x - rect.left) + "px";
+      el.style.top = (y - rect.top) + "px";
+      bay.appendChild(el);
+      setTimeout(() => el.remove(), 760);
+    }
+
+    function triggerInternQuestion() {
+      if (state.internActive || state.errorActive || !state.currentCar) return;
+      const internCount = state.staff.intern || 0;
+      if (internCount <= 0) return;
+
+      state.internActive = true;
+      const qData = INTERN_QUESTIONS[Math.floor(Math.random() * INTERN_QUESTIONS.length)];
+      const options = shuffle([
+        { text: qData.correct, ok: true },
+        ...qData.wrong.map(t => ({ text: t, ok: false }))
+      ]);
+
+      document.getElementById("intern-question").textContent = qData.q;
+      const wrap = document.getElementById("intern-answers");
+      wrap.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "shop-btn text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.internActive = false;
+          document.getElementById("intern-modal").classList.add("hidden");
+          if (opt.ok && state.currentCar) {
+            state.repairProgress = Math.min(state.currentCar.targetWork, state.repairProgress + state.currentCar.targetWork * 0.16);
+            addLog("Стажёр понял правильно! +16% к ремонту.");
+            checkCarFinished();
+          } else {
+            addLog("Стажёр накосячил — пришлось перепроверять узел.");
+          }
+          updateHud();
+        });
+        wrap.appendChild(btn);
+      });
+      document.getElementById("intern-modal").classList.remove("hidden");
+    }
+
+    function applyRepair(amount, x, y) {
+      if (!state.currentCar || state.errorActive || state.internActive) return;
+      state.repairProgress += amount;
+      if (typeof x === "number" && typeof y === "number") {
+        spawnFloat(x, y, "+" + Math.round(amount));
+      }
+      if (!state.errorActive && Math.random() < 0.012) {
+        state.errorActive = true;
+        document.getElementById("error-text").textContent = "Прикипел болт на " + state.currentCar.fault.toLowerCase() + ". Нужен ручной контроль.";
+        document.getElementById("error-modal").classList.remove("hidden");
+        return;
+      }
+      checkCarFinished();
+      updateHud();
+    }
+
+    function checkCarFinished() {
+      const car = state.currentCar;
+      if (!car || state.repairProgress < car.targetWork) return;
+
+      state.cash += car.payout;
+      state.carsFixed += 1;
+      addLog(`Сдан ${car.name} (${car.fault}) — +$${formatNum(car.payout)}`);
+
+      if (state.carsFixed % 10 === 0) {
+        const bonus = getTier() * 1000;
+        state.cash += bonus;
+        const nextMult = getCarLengthMultiplier().toFixed(2);
+        addLog(`🏆 Бонус за 10 машин! +$${formatNum(bonus)}. Объём ремонта вырос (×${nextMult}).`);
+      }
+
+      saveGame();
+      spawnCar(false);
+    }
+
+    function handleCarTap(clientX, clientY) {
+      const now = Date.now();
+      state.comboClicks = now - state.lastComboTime < 1400 ? state.comboClicks + 1 : 1;
+      state.lastComboTime = now;
+      applyRepair(getClickPower(), clientX, clientY);
+    }
+
+    function renderShop() {
+      const toolsEl = document.getElementById("list-tools");
+      const staffEl = document.getElementById("list-staff");
+      const locked = !state.isNight;
+      document.getElementById("day-lock-banner").classList.toggle("hidden", !locked);
+
+      toolsEl.innerHTML = "";
+      for (const t of TOOLS) {
+        const count = state.tools[t.id] || 0;
+        const cost = getUpgradeCost(t.baseCost, count);
+        const canBuy = !locked && state.cash >= cost;
+        const card = document.createElement("div");
+        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="text-sm font-extrabold text-white">${t.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
+            <div class="text-[11px] text-slate-400">${t.desc} (+${t.power}/тап)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (locked || state.cash < cost) return;
+          state.cash -= cost;
+          state.tools[t.id] = count + 1;
+          addLog(`Куплено: ${t.name} (×${count + 1})`);
+          saveGame();
+          updateHud();
+        });
+        toolsEl.appendChild(card);
+      }
+
+      staffEl.innerHTML = "";
+      for (const s of STAFF) {
+        const count = state.staff[s.id] || 0;
+        const cost = getUpgradeCost(s.baseCost, count);
+        const canBuy = !locked && state.cash >= cost;
+        const card = document.createElement("div");
+        card.className = "rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="text-sm font-extrabold text-white">${s.name} <span class="text-amber-400 mono text-xs">×${count}</span></div>
+            <div class="text-[11px] text-slate-400">${s.desc} (+${s.rps}/сек)</div>
+          </div>
+          <button class="shop-btn px-3 py-2 rounded-xl text-xs font-black text-emerald-400 mono shrink-0" ${canBuy ? "" : "disabled"}>$${formatNum(cost)}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (locked || state.cash < cost) return;
+          state.cash -= cost;
+          state.staff[s.id] = count + 1;
+          addLog(`Нанят: ${s.name} (×${count + 1})`);
+          saveGame();
+          updateHud();
+        });
+        staffEl.appendChild(card);
+      }
+    }
+
+    function updateHud() {
+      const tier = getTier();
+      const inTier = state.carsFixed % 10;
+      const daysLeft = getDaysUntilRent();
+      const rentBadge = document.getElementById("rent-badge");
+      const rentStat = document.getElementById("stat-rent");
+
+      document.getElementById("stat-cash").textContent = "$" + formatNum(state.cash);
+      document.getElementById("stat-cars").textContent = state.carsFixed;
+      document.getElementById("stat-tier").textContent = "Ур. " + tier;
+
+      if (state.rentDebt > 0) {
+        rentBadge.className = "px-3 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/80 text-right transition";
+        rentStat.className = "text-sm sm:text-base font-black text-rose-300 mono";
+        rentStat.textContent = `Долг $${formatNum(state.rentDebt)}`;
+      } else if (daysLeft <= 3) {
+        rentBadge.className = "px-3 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/80 text-right transition";
+        rentStat.className = "text-sm sm:text-base font-black text-amber-300 mono";
+        rentStat.textContent = `День ${state.day} • ${daysLeft}д`;
+      } else {
+        rentBadge.className = "px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right transition";
+        rentStat.className = "text-sm sm:text-base font-black text-amber-300 mono";
+        rentStat.textContent = `День ${state.day} • $${formatNum(state.rentAmount)}`;
+      }
+
+      document.getElementById("shift-btn")?.remove();
+      const shiftBtn = document.getElementById("btn-shift");
+      shiftBtn.textContent = state.isNight ? "🌙 НОЧЬ" : "☀️ ДЕНЬ";
+      document.getElementById("tier-progress-text").textContent = `До следующей смены: ${inTier} / 10 авто`;
+      document.getElementById("tier-bar").style.width = (inTier * 10) + "%";
+      const penaltySuffix = state.rentDebt > 0 ? " (-25% долг)" : "";
+      document.getElementById("dps-text").textContent = "+" + getRepairPerSec().toFixed(1) + " рем/сек" + penaltySuffix;
+
+      if (state.currentCar) {
+        const pct = Math.min(100, (state.repairProgress / state.currentCar.targetWork) * 100);
+        const stage = Math.min(state.currentCar.stages, Math.floor((pct / 100) * state.currentCar.stages) + 1);
+        document.getElementById("repair-bar").style.width = pct.toFixed(1) + "%";
+        document.getElementById("repair-pct").textContent = Math.round(pct) + "%";
+        document.getElementById("car-stage").textContent = `Этап ${stage}/${state.currentCar.stages}`;
+      }
+      renderShop();
+    }
+
+    // Вкладки
+    const tabTools = document.getElementById("tab-tools");
+    const tabStaff = document.getElementById("tab-staff");
+    const tabSave = document.getElementById("tab-save");
+    function setActiveTab(active) {
+      const on = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-slate-950 shadow";
+      const off = "py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
+      tabTools.className = active === "tools" ? on : off;
+      tabStaff.className = active === "staff" ? on : off;
+      tabSave.className = active === "save" ? on : off;
+      document.getElementById("list-tools").classList.toggle("hidden", active !== "tools");
+      document.getElementById("list-staff").classList.toggle("hidden", active !== "staff");
+      document.getElementById("list-save").classList.toggle("hidden", active !== "save");
+    }
+    tabTools.addEventListener("click", () => setActiveTab("tools"));
+    tabStaff.addEventListener("click", () => setActiveTab("staff"));
+    tabSave.addEventListener("click", () => setActiveTab("save"));
+
+    // Мультитач
+    const carBay = document.getElementById("car-bay");
+    const activePointers = new Set();
+    let lastTouchTime = 0;
+
+    carBay.addEventListener("pointerdown", (e) => {
+      if (state.errorActive || state.internActive || !state.currentCar) return;
+      if (e.target.closest("button")) return;
+      if (e.pointerType === "touch") {
+        e.preventDefault();
+        lastTouchTime = Date.now();
+      }
+      if (activePointers.has(e.pointerId)) return;
+      activePointers.add(e.pointerId);
+      handleCarTap(e.clientX, e.clientY);
+    });
+    const releasePointer = (e) => activePointers.delete(e.pointerId);
+    carBay.addEventListener("pointerup", releasePointer);
+    carBay.addEventListener("pointercancel", releasePointer);
+    carBay.addEventListener("click", (e) => {
+      if (Date.now() - lastTouchTime < 450) return;
+      if (e.target.closest("button")) return;
+      handleCarTap(e.clientX, e.clientY);
+    });
+
+    document.getElementById("btn-fix-error").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.errorActive = false;
+      document.getElementById("error-modal").classList.add("hidden");
+      addLog("Сбой устранён, продолжаем ремонт.");
+    });
+
+    document.getElementById("btn-shift").addEventListener("click", () => {
+      state.isNight = !state.isNight;
+      addLog(state.isNight ? "🌙 Наступила ночь — магазин открыт." : "☀️ Наступил день — за работу.");
+      saveGame();
+      updateHud();
+    });
+
+    function exportStandaloneHtml() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "garage_tycoon.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById("save-feedback").textContent = "Файл garage_tycoon.html скачан.";
+    }
+    document.getElementById("btn-download").addEventListener("click", exportStandaloneHtml);
+    document.getElementById("btn-export-tab").addEventListener("click", exportStandaloneHtml);
+
+    document.getElementById("btn-copy-status").addEventListener("click", () => {
+      const summary = `Гаражный Тайкун: Кликер | День ${state.day} | Касса: $${formatNum(state.cash)} | Долг: $${formatNum(state.rentDebt)} | Сдано: ${state.carsFixed} | Смена: Ур. ${getTier()}`;
+      const ta = document.createElement("textarea");
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      document.getElementById("save-feedback").textContent = "Сводка скопирована.";
+    });
+
+    document.getElementById("btn-reset-save").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state.cash = 250;
+      state.carsFixed = 0;
+      state.day = 1;
+      state.dayTimer = 0;
+      state.rentAmount = RENT_AMOUNT;
+      state.rentDebt = 0;
+      state.isNight = false;
+      state.tools = {};
+      state.staff = {};
+      addLog("Сохранение сброшено.");
+      updateHud();
+      spawnCar(true);
+    });
+
+    // Авторемонт, цикл дней и вопросы стажёра
+    let lastSaveTick = Date.now();
+    setInterval(() => {
+      advanceDayTick(0.25);
+
+      const rps = getRepairPerSec();
+      if (rps > 0 && state.currentCar && !state.errorActive && !state.internActive) {
+        applyRepair(rps * 0.25);
+      }
+      if ((state.staff.intern || 0) > 0 && Math.random() < 0.022) {
+        triggerInternQuestion();
+      }
+
+      if (Date.now() - lastSaveTick >= 5000) {
+        lastSaveTick = Date.now();
+        saveGame();
+      }
+      updateHud();
+    }, 250);
+
+    // Старт
+    loadGame();
+    addLog("Гараж открыт. Днём крутим гайки, ночью качаем инструменты.");
+    updateHud();
+    spawnCar(true);
+  </script>
+</body>
+</html>
